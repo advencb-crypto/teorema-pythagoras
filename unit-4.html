@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NŪMA — Unit 4: Mesin Penguji Jenis Segitiga (Kebalikan Teorema Pythagoras)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0b1120;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    .sim-panel {
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    /* Slider kustom responsif */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.15);
+    }
+    #rangeA::-webkit-slider-thumb { background: #38bdf8; }
+    #rangeB::-webkit-slider-thumb { background: #818cf8; }
+    #rangeC::-webkit-slider-thumb { background: #f59e0b; }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+    #rangeA::-moz-range-thumb { background: #38bdf8; }
+    #rangeB::-moz-range-thumb { background: #818cf8; }
+    #rangeC::-moz-range-thumb { background: #f59e0b; }
+
+    /* Sembunyikan spinner input number */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-rise {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+<style>
+.numa-strip{display:flex;justify-content:space-between;gap:12px;padding:8px 16px;background:#020617;border-bottom:1px solid #1e293b;font:600 12px/1.2 Inter,system-ui,sans-serif}
+.numa-strip a{color:#a5b4fc;text-decoration:none}.numa-strip a:hover{color:#fff}
+.numa-foot{max-width:72rem;margin:8px auto 28px;padding:16px 18px;width:calc(100% - 32px);border:1px dashed #334155;border-radius:14px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;font:600 13px Inter,system-ui,sans-serif;color:#cbd5e1}
+.numa-foot a{padding:9px 14px;border-radius:10px;background:#4f46e5;color:#fff;text-decoration:none;font-weight:700}
+.numa-foot a.sec{background:#1e293b;border:1px solid #334155}
+.in-hub .numa-strip{display:none}
+@media print{.numa-strip,.numa-foot{display:none!important}}
+</style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+<div class="numa-strip"><a data-go="unit-3" href="unit-3.html">← Lab Hitung Sisi</a><a data-go="unit-5" href="unit-5.html">Misi Koordinat →</a></div>
+
+  <!-- ==================== HEADER WAJIB ==================== -->
+  <header class="sticky top-0 z-30 bg-[#0b1120]/95 backdrop-blur-md border-b border-slate-800 shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 sm:px-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 font-bold text-sm">
+              📐
+            </span>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+              NŪMA <span class="font-medium text-indigo-400">(Numen Number - Geometry)</span>
+            </h1>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5 font-medium">
+            Unit 4 — Mesin Penguji Jenis Segitiga (Kebalikan Teorema Pythagoras)
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 border-slate-800 pt-2 sm:pt-0">
+          <span class="text-xs text-slate-400">oleh <strong class="text-slate-200 font-semibold">Lusia Adven Ningrum</strong></span>
+          <span id="headerModeBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+            Mode Simulator
+          </span>
+        </div>
+      </div>
+
+      <!-- Bilah Progres & Navigasi Mode -->
+      <div class="mt-3">
+        <div class="flex justify-between text-[11px] font-medium text-slate-400 mb-1">
+          <span id="progressCaption">Eksplorasi bebas atau selesaikan 6 kasus Inspektur Bangunan</span>
+          <span id="progressPctLabel" class="font-mono text-slate-200">0%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-800/90 rounded-full overflow-hidden">
+          <div id="globalProgressBar" class="h-full bg-gradient-to-r from-cyan-400 via-indigo-500 to-amber-400 transition-all duration-500 rounded-full" style="width: 0%;"></div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 mt-2.5 text-xs font-semibold">
+          <button type="button" id="tabSimulator" onclick="switchMode('simulator')"
+            class="py-2 px-3 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-center truncate transition cursor-pointer">
+            🔬 1. Simulator 3 Sisi
+          </button>
+          <button type="button" id="tabInspector" onclick="switchMode('inspector')"
+            class="py-2 px-3 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-slate-300 text-center truncate transition cursor-pointer">
+            🏗️ 2. Inspektur Bangunan (<span id="navCaseCount">0/6</span>)
+          </button>
+          <button type="button" id="tabSummary" onclick="switchMode('summary')"
+            class="py-2 px-3 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-slate-300 text-center truncate transition cursor-pointer">
+            📋 3. Ringkasan Hasil
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== KONTEN UTAMA ==================== -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- MODE 1: SIMULATOR SEGITIGA 3 SISI BEBAS                                -->
+    <!-- ===================================================================== -->
+    <section id="view-simulator" class="space-y-6 animate-rise">
+      <div class="sim-panel rounded-2xl p-5 sm:p-7 shadow-2xl">
+        <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-800">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-400">
+              🔬 Laboratorium Kebalikan Teorema Pythagoras
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">
+              Simulator Segitiga 3 Sisi Bebas & Sudut Hadapan (γ)
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">
+              Atur panjang sisi <strong class="text-sky-300 font-mono">a</strong>, <strong class="text-indigo-300 font-mono">b</strong>, dan sisi terpanjang <strong class="text-amber-300 font-mono">c</strong> untuk mengamati perubahan sudut <strong class="font-mono text-white">γ</strong> secara langsung.
+            </p>
+          </div>
+
+          <!-- Tombol Preset Cepat -->
+          <div class="flex flex-wrap gap-1.5 sm:gap-2">
+            <button type="button" onclick="setSimulatorPreset(3, 4, 5)"
+              class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-200 font-mono text-xs font-semibold transition cursor-pointer">
+              Siku-Siku (3, 4, 5)
+            </button>
+            <button type="button" onclick="setSimulatorPreset(5, 6, 7)"
+              class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-200 font-mono text-xs font-semibold transition cursor-pointer">
+              Lancip (5, 6, 7)
+            </button>
+            <button type="button" onclick="setSimulatorPreset(4, 6, 8)"
+              class="px-3 py-1.5 rounded-lg bg-orange-500/15 hover:bg-orange-500/25 border border-orange-500/35 text-orange-200 font-mono text-xs font-semibold transition cursor-pointer">
+              Tumpul (4, 6, 8)
+            </button>
+            <button type="button" onclick="setSimulatorPreset(2, 3, 6)"
+              class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-200 font-mono text-xs font-semibold transition cursor-pointer">
+              Bukan Segitiga (2, 3, 6)
+            </button>
+          </div>
+        </div>
+
+        <!-- Tata Letak Utama Simulator: Kanvas SVG + Kontrol & Panel Real-Time -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6 items-start">
+
+          <!-- Kolom Kiri: Kanvas SVG Akurat dengan Auto-Scaling & Busur Sudut γ -->
+          <div class="lg:col-span-7 bg-slate-950/90 border border-slate-800 rounded-2xl p-3 sm:p-5 flex flex-col items-center">
+            <div class="w-full flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400 mb-2">
+              <span>KANVAS KOSINUS & BUSUR SUDUT γ</span>
+              <span id="simCanvasMeta" class="text-slate-200 font-semibold">a=3 • b=4 • c=5</span>
+            </div>
+
+            <svg id="simSvg" viewBox="0 0 520 390" class="w-full max-w-[520px] h-auto select-none rounded-xl bg-[#070d19] border border-slate-800/80"></svg>
+
+            <!-- Keterangan Visual Busur Sudut -->
+            <div class="w-full grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 pt-3 border-t border-slate-800/80 text-[11px]">
+              <div class="flex items-center gap-2 bg-slate-900/80 px-2.5 py-1.5 rounded-lg border border-slate-800">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+                <span class="text-slate-300">Siku-Siku (90°)</span>
+              </div>
+              <div class="flex items-center gap-2 bg-slate-900/80 px-2.5 py-1.5 rounded-lg border border-slate-800">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
+                <span class="text-slate-300">Lancip (&lt; 90°)</span>
+              </div>
+              <div class="flex items-center gap-2 bg-slate-900/80 px-2.5 py-1.5 rounded-lg border border-slate-800">
+                <span class="w-2.5 h-2.5 rounded-full bg-orange-400 shrink-0"></span>
+                <span class="text-slate-300">Tumpul (&gt; 90°)</span>
+              </div>
+              <div class="flex items-center gap-2 bg-slate-900/80 px-2.5 py-1.5 rounded-lg border border-slate-800">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span>
+                <span class="text-slate-300">a + b ≤ c (Gagal)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Kontrol Slider + Input Angka + Panel Perhitungan Real-Time -->
+          <div class="lg:col-span-5 space-y-4">
+
+            <!-- Kontrol Input 3 Sisi -->
+            <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Pengaturan Panjang Sisi</h3>
+                <span id="longestSideHint" class="text-[11px] font-mono text-amber-300">c = sisi terpanjang</span>
+              </div>
+
+              <!-- Sisi a -->
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <label for="numA" class="text-xs sm:text-sm font-semibold text-sky-300">
+                    Sisi <span class="font-mono">a</span>
+                  </label>
+                  <div class="flex items-center gap-1.5">
+                    <input id="numA" type="number" min="1" max="20" step="0.5" value="3"
+                      class="w-20 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-right font-mono text-sm font-bold text-white focus:outline-none focus:border-sky-400" />
+                    <span class="text-xs text-slate-400 font-mono">sat</span>
+                  </div>
+                </div>
+                <input id="rangeA" type="range" min="1" max="15" step="0.5" value="3" class="w-full" />
+              </div>
+
+              <!-- Sisi b -->
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <label for="numB" class="text-xs sm:text-sm font-semibold text-indigo-300">
+                    Sisi <span class="font-mono">b</span>
+                  </label>
+                  <div class="flex items-center gap-1.5">
+                    <input id="numB" type="number" min="1" max="20" step="0.5" value="4"
+                      class="w-20 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-right font-mono text-sm font-bold text-white focus:outline-none focus:border-indigo-400" />
+                    <span class="text-xs text-slate-400 font-mono">sat</span>
+                  </div>
+                </div>
+                <input id="rangeB" type="range" min="1" max="15" step="0.5" value="4" class="w-full" />
+              </div>
+
+              <!-- Sisi c -->
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <label for="numC" class="text-xs sm:text-sm font-semibold text-amber-300">
+                    Sisi <span class="font-mono">c</span> (Terpanjang / Diuji)
+                  </label>
+                  <div class="flex items-center gap-1.5">
+                    <input id="numC" type="number" min="1" max="25" step="0.5" value="5"
+                      class="w-20 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-right font-mono text-sm font-bold text-white focus:outline-none focus:border-amber-400" />
+                    <span class="text-xs text-slate-400 font-mono">sat</span>
+                  </div>
+                </div>
+                <input id="rangeC" type="range" min="1" max="20" step="0.5" value="5" class="w-full" />
+              </div>
+            </div>
+
+            <!-- Panel Perhitungan Real-Time & Kesimpulan Otomatis -->
+            <div id="simConclusionCard" class="bg-slate-900/90 border-2 border-emerald-500/40 rounded-2xl p-4 sm:p-5 space-y-3 transition-colors">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Analisis Kebalikan Pythagoras</span>
+                <span id="simAngleBadge" class="px-2.5 py-0.5 rounded-full font-mono text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">
+                  γ = 90.0°
+                </span>
+              </div>
+
+              <!-- Perbandingan c² vs (a² + b²) -->
+              <div class="grid grid-cols-3 gap-2 items-center bg-slate-950/80 border border-slate-800 rounded-xl p-3 font-mono text-center">
+                <div>
+                  <div class="text-[10px] text-slate-400 mb-0.5">c²</div>
+                  <div id="calcValC2" class="text-sm sm:text-base font-extrabold text-amber-300">25</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-slate-500 mb-0.5">RELASI</div>
+                  <div id="calcRelSymbol" class="text-lg sm:text-xl font-extrabold text-emerald-400">=</div>
+                </div>
+                <div>
+                  <div class="text-[10px] text-slate-400 mb-0.5">a² + b²</div>
+                  <div id="calcValAB2" class="text-sm sm:text-base font-extrabold text-sky-300">25</div>
+                </div>
+              </div>
+
+              <div id="calcDetailFormula" class="text-xs font-mono text-slate-400 text-center">
+                5² = 25 &nbsp;|&nbsp; 3² + 4² = 9 + 16 = 25
+              </div>
+
+              <!-- Kotak Kesimpulan Otomatis -->
+              <div id="simVerdictBox" class="rounded-xl p-3.5 bg-emerald-500/15 border border-emerald-500/35 text-emerald-100 text-xs sm:text-sm leading-relaxed">
+                <div id="simVerdictTitle" class="font-extrabold text-emerald-300 text-sm sm:text-base">
+                  ✓ Segitiga Siku-Siku
+                </div>
+                <p id="simVerdictDesc" class="mt-1 text-slate-200 text-xs leading-relaxed">
+                  Karena c² = a² + b² (25 = 25), sudut γ tepat di hadapan sisi terpanjang c berukuran 90°.
+                </p>
+              </div>
+            </div>
+
+            <!-- Ajakan Pindah ke Mode Inspektur -->
+            <button type="button" onclick="switchMode('inspector')"
+              class="w-full py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>Uji Kemampuan di Tantangan Inspektur Bangunan</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 2: TANTANGAN "INSPEKTUR BANGUNAN" (6 KASUS)                      -->
+    <!-- ===================================================================== -->
+    <section id="view-inspector" class="hidden space-y-6 animate-rise">
+      <div class="sim-panel rounded-2xl p-5 sm:p-7 shadow-2xl">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-400">
+              🏗️ Mode Tantangan • Inspektur Bangunan (6 Kasus Proyek)
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-0.5">
+              Prediksi Jenis Kerangka Sebelum Mesin Menguji
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="inspCaseCounterBadge" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 font-mono text-xs font-bold text-indigo-300">
+              Kasus 1 / 6
+            </span>
+            <span id="inspScoreBadge" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 font-mono text-xs font-bold text-emerald-300">
+              Skor: 0 / 600
+            </span>
+          </div>
+        </div>
+
+        <!-- Selector Kasus 1..6 -->
+        <div class="flex flex-wrap items-center gap-2 mt-4" id="inspectorCasePills">
+          <!-- Diisi via JS -->
+        </div>
+
+        <!-- Konten Kasus Aktif -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-5 items-start">
+
+          <!-- Kolom Kiri: Data Material Proyek & Pilihan Prediksi -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span id="inspCaseCode" class="text-xs font-mono font-bold uppercase text-cyan-400">PROYEK #01</span>
+                <span id="inspCaseUnitTag" class="px-2 py-0.5 rounded bg-slate-800 text-[11px] font-mono text-slate-300">Satuan: meter (m)</span>
+              </div>
+              <h3 id="inspCaseTitle" class="text-lg font-bold text-white">Rangka Atap Kanopi</h3>
+              <p id="inspCaseStory" class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed"></p>
+
+              <!-- 3 Kartu Ukuran Material -->
+              <div class="grid grid-cols-3 gap-2.5 mt-4 font-mono text-center" id="inspMaterialCards">
+                <!-- Diisi via JS -->
+              </div>
+            </div>
+
+            <!-- Langkah 1: Pilih Prediksi -->
+            <div class="bg-slate-900/85 border border-slate-800 rounded-2xl p-4 sm:p-5">
+              <div class="text-xs font-bold uppercase tracking-wider text-indigo-300 mb-3">
+                1. Pilih Prediksimu Sebelum Mesin Dijalankan:
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="predictionButtonsGrid">
+                <button type="button" data-pred="siku" onclick="selectPrediction('siku')"
+                  class="pred-btn py-3 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-left text-xs sm:text-sm font-bold text-white transition cursor-pointer">
+                  📐 Segitiga Siku-Siku
+                </button>
+                <button type="button" data-pred="lancip" onclick="selectPrediction('lancip')"
+                  class="pred-btn py-3 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-left text-xs sm:text-sm font-bold text-white transition cursor-pointer">
+                  🔷 Segitiga Lancip
+                </button>
+                <button type="button" data-pred="tumpul" onclick="selectPrediction('tumpul')"
+                  class="pred-btn py-3 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-left text-xs sm:text-sm font-bold text-white transition cursor-pointer">
+                  🔶 Segitiga Tumpul
+                </button>
+                <button type="button" data-pred="bukan" onclick="selectPrediction('bukan')"
+                  class="pred-btn py-3 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-left text-xs sm:text-sm font-bold text-white transition cursor-pointer">
+                  ⛔ Bukan Segitiga
+                </button>
+              </div>
+
+              <!-- Langkah 2: Tombol Uji dengan Mesin -->
+              <div class="mt-4 pt-4 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <span id="predSelectedHint" class="text-xs text-slate-400">
+                  Belum ada prediksi dipilih
+                </span>
+                <button type="button" id="runMachineBtn" onclick="runInspectorMachine()" disabled
+                  class="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-800 text-slate-500 border border-slate-700 font-bold text-xs sm:text-sm transition cursor-not-allowed">
+                  ⚙️ Uji dengan Mesin
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Visualisasi Mini Mesin & Pembahasan Kasus -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 flex flex-col items-center">
+              <div class="w-full flex items-center justify-between text-[11px] font-mono text-slate-400 mb-2">
+                <span>MONITOR VISUAL MESIN UJI</span>
+                <span id="inspMonitorStatus" class="text-amber-300">MENUNGGU UJI</span>
+              </div>
+
+              <svg id="inspMiniSvg" viewBox="0 0 420 270" class="w-full max-w-[420px] h-auto select-none rounded-xl bg-[#070d19] border border-slate-800/80"></svg>
+            </div>
+
+            <!-- Kotak Pembahasan Setelah Diuji -->
+            <div id="inspResultPanel" class="hidden rounded-2xl p-4 sm:p-5 border leading-relaxed animate-rise">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <span id="inspResultVerdict" class="text-sm sm:text-base font-extrabold"></span>
+                <span id="inspResultPoints" class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full"></span>
+              </div>
+              <p id="inspResultCalcLine" class="font-mono text-xs text-slate-300 bg-slate-950/70 px-3 py-2 rounded-lg border border-slate-800 my-2"></p>
+              <p id="inspResultExplanation" class="text-xs sm:text-sm text-slate-200"></p>
+
+              <div class="mt-4 flex justify-end">
+                <button type="button" id="inspNextCaseBtn" onclick="goNextInspectorCase()"
+                  class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs sm:text-sm transition cursor-pointer">
+                  Kasus Berikutnya →
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 3: RINGKASAN HASIL INSPEKSI                                      -->
+    <!-- ===================================================================== -->
+    <section id="view-summary" class="hidden space-y-6 animate-rise">
+      <div class="sim-panel rounded-2xl p-6 sm:p-8 shadow-2xl">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-6 pb-6 border-b border-slate-800">
+          <div class="text-center md:text-left space-y-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
+              📋 Ringkasan Hasil Inspeksi — Unit 4
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+              Laporan Analisis Kebalikan Teorema Pythagoras
+            </h2>
+            <p id="summaryLeadText" class="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
+              Selesaikan 6 kasus pada mode Inspektur Bangunan untuk melihat rangkuman skor, akurasi prediksi, dan evaluasi lengkapmu.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-4 shrink-0">
+            <div class="w-28 h-28 rounded-full bg-slate-950 border-4 border-cyan-400 flex flex-col items-center justify-center shadow-lg shadow-cyan-500/15">
+              <span id="summaryScoreNum" class="text-2xl font-extrabold font-mono text-white">0</span>
+              <span class="text-[11px] text-slate-400 font-mono">/ 600 Poin</span>
+            </div>
+            <div class="w-28 h-28 rounded-full bg-slate-950 border-4 border-indigo-500 flex flex-col items-center justify-center shadow-lg shadow-indigo-500/15">
+              <span id="summaryAccuracyNum" class="text-2xl font-extrabold font-mono text-indigo-300">0%</span>
+              <span class="text-[11px] text-slate-400 font-mono">Akurasi</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabel Rekap 6 Kasus -->
+        <div class="mt-6 overflow-x-auto bg-slate-950/70 border border-slate-800 rounded-2xl">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-900 text-slate-400 border-b border-slate-800 font-mono text-[11px]">
+                <th class="py-3 px-3 sm:px-4">Kasus</th>
+                <th class="py-3 px-3 sm:px-4">Ukuran Sisi</th>
+                <th class="py-3 px-3 sm:px-4">Prediksimu</th>
+                <th class="py-3 px-3 sm:px-4">Hasil Mesin</th>
+                <th class="py-3 px-3 sm:px-4 text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody" class="divide-y divide-slate-800/80">
+              <!-- Diisi via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Poin Kunci Kebalikan Teorema Pythagoras -->
+        <div class="mt-6 bg-indigo-500/10 border border-indigo-500/30 rounded-2xl p-4 sm:p-5">
+          <h3 class="text-sm font-bold text-indigo-300 mb-2">
+            🔑 Poin Kunci Kebalikan Teorema Pythagoras (Misalkan c Sisi Terpanjang)
+          </h3>
+          <ul class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs sm:text-sm text-slate-200">
+            <li class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3">
+              <strong class="text-rose-300">1. Ketaksamaan Segitiga:</strong> Harus berlaku <span class="font-mono text-white">a + b &gt; c</span>. Jika <span class="font-mono text-rose-300">a + b ≤ c</span>, ketiga sisi tidak dapat membentuk segitiga.
+            </li>
+            <li class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3">
+              <strong class="text-emerald-300">2. Segitiga Siku-Siku:</strong> Jika <span class="font-mono text-emerald-300">c² = a² + b²</span>, maka sudut di hadapan sisi c tepat <span class="font-mono text-white">90°</span>.
+            </li>
+            <li class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3">
+              <strong class="text-sky-300">3. Segitiga Lancip:</strong> Jika <span class="font-mono text-sky-300">c² &lt; a² + b²</span>, maka sudut terbesarnya <span class="font-mono text-white">&lt; 90°</span>.
+            </li>
+            <li class="bg-slate-950/60 border border-slate-800/80 rounded-xl p-3">
+              <strong class="text-orange-300">4. Segitiga Tumpul:</strong> Jika <span class="font-mono text-orange-300">c² &gt; a² + b²</span>, maka sudut terbesarnya <span class="font-mono text-white">&gt; 90°</span>.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Tombol Aksi Akhir -->
+        <div class="mt-6 flex flex-wrap items-center justify-end gap-3">
+          <button type="button" onclick="switchMode('simulator')"
+            class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-semibold text-xs sm:text-sm transition cursor-pointer">
+            🔬 Kembali ke Simulator Bebas
+          </button>
+          <button type="button" onclick="resetInspectorChallenge()"
+            class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition cursor-pointer">
+            ↻ Ulangi Tantangan Inspektur
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+<div class="numa-foot"><a class="sec" data-go="unit-3" href="unit-3.html">← Lab Hitung Sisi</a><span>Sudah selesai di sini? Lanjutkan ke tahap berikutnya.</span><a data-go="unit-5" href="unit-5.html">Lanjut: Misi Koordinat →</a></div>
+
+  <!-- ==================== FOOTER WAJIB ==================== -->
+  <footer class="border-t border-slate-800 bg-[#0b1120] py-4 px-4 sm:px-6 text-center">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1.5 text-xs text-slate-400">
+      <div>
+        <strong class="text-slate-200">NŪMA (Numen Number - Geometry)</strong> • <span class="text-slate-300">oleh Lusia Adven Ningrum</span>
+      </div>
+      <div>
+        Unit 4 — Mesin Penguji Jenis Segitiga (Kebalikan Teorema Pythagoras)
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== LOGIKA JAVASCRIPT INTERAKTIF ==================== -->
+  <script>
+    // =========================================================================
+    // UTILITAS GEOMETRI & KLASIFIKASI KEBALIKAN PYTHAGORAS
+    // =========================================================================
+    /**
+     * Mengurutkan tiga sisi secara menaik sehingga c selalu menjadi sisi terbesar/diuji
+     * untuk analisis kebalikan Teorema Pythagoras.
+     */
+    function analyzeTriangleSides(rawA, rawB, rawC) {
+      const aNum = Math.max(0.5, Number(rawA) || 0.5);
+      const bNum = Math.max(0.5, Number(rawB) || 0.5);
+      const cNum = Math.max(0.5, Number(rawC) || 0.5);
+
+      const sorted = [aNum, bNum, cNum].sort((x, y) => x - y);
+      const a = sorted[0];
+      const b = sorted[1];
+      const c = sorted[2];
+
+      const a2 = Number((a * a).toFixed(4));
+      const b2 = Number((b * b).toFixed(4));
+      const ab2 = Number((a2 + b2).toFixed(4));
+      const c2 = Number((c * c).toFixed(4));
+
+      // Toleransi floating-point untuk desimal seperti 0.6, 0.8, 1.0 atau 1.5, 2.0, 2.5
+      const eps = 1e-4;
+
+      if (a + b <= c + eps) {
+        return {
+          kind: 'bukan',
+          label: 'Bukan Segitiga',
+          a, b, c,
+          a2, b2, ab2, c2,
+          angleDeg: null
+        };
+      }
+
+      // Hukum Kosinus: cos(gamma) = (a^2 + b^2 - c^2) / (2 * a * b)
+      const cosGamma = Math.min(1, Math.max(-1, (a * a + b * b - c * c) / (2 * a * b)));
+      const angleDeg = (Math.acos(cosGamma) * 180) / Math.PI;
+
+      if (Math.abs(c2 - ab2) <= eps) {
+        return {
+          kind: 'siku',
+          label: 'Segitiga Siku-Siku',
+          a, b, c,
+          a2, b2, ab2, c2,
+          angleDeg: 90
+        };
+      } else if (c2 < ab2) {
+        return {
+          kind: 'lancip',
+          label: 'Segitiga Lancip',
+          a, b, c,
+          a2, b2, ab2, c2,
+          angleDeg
+        };
+      } else {
+        return {
+          kind: 'tumpul',
+          label: 'Segitiga Tumpul',
+          a, b, c,
+          a2, b2, ab2, c2,
+          angleDeg
+        };
+      }
+    }
+
+    function fmtNum(n) {
+      if (n === null || n === undefined || Number.isNaN(n)) return '—';
+      return Number.isInteger(n) ? n.toString() : Number(n.toFixed(2)).toString();
+    }
+
+    // =========================================================================
+    // RENDERER KANVAS SVG SEGITIGA DENGAN HUKUM KOSINUS & BUSUR SUDUT γ
+    // =========================================================================
+    /**
+     * Menggambar segitiga dengan titik sudut C berada di atas-kiri/tengah sebagai titik sudut γ
+     * (di hadapan sisi terpanjang c), sisi CA = b, sisi CB = a, dan sisi AB = c.
+     * Jika a + b <= c, menggambar dua busur/batang dari ujung A dan B yang tidak bertemu.
+     */
+    function renderTriangleOnSvg(svgEl, analysis, options = {}) {
+      svgEl.innerHTML = '';
+      const svgNS = 'http://www.w3.org/2000/svg';
+
+      const width = options.width || 520;
+      const height = options.height || 390;
+      const showAngleArc = options.showAngleArc !== false;
+
+      // Grid latar halus
+      const defs = document.createElementNS(svgNS, 'defs');
+      const patId = `grid-${svgEl.id}-${Math.random().toString(36).slice(2, 7)}`;
+      const pattern = document.createElementNS(svgNS, 'pattern');
+      pattern.setAttribute('id', patId);
+      pattern.setAttribute('width', '26');
+      pattern.setAttribute('height', '26');
+      pattern.setAttribute('patternUnits', 'userSpaceOnUse');
+      const pathG = document.createElementNS(svgNS, 'path');
+      pathG.setAttribute('d', 'M 26 0 L 0 0 0 26');
+      pathG.setAttribute('fill', 'none');
+      pathG.setAttribute('stroke', 'rgba(148, 163, 184, 0.06)');
+      pathG.setAttribute('stroke-width', '1');
+      pattern.appendChild(pathG);
+      defs.appendChild(pattern);
+      svgEl.appendChild(defs);
+
+      const bgRect = document.createElementNS(svgNS, 'rect');
+      bgRect.setAttribute('width', width);
+      bgRect.setAttribute('height', height);
+      bgRect.setAttribute('fill', `url(#${patId})`);
+      svgEl.appendChild(bgRect);
+
+      const { a, b, c, kind, angleDeg } = analysis;
+
+      // Tentukan warna tema sesuai jenis segitiga
+      const palette = {
+        siku:   { stroke: '#34d399', fill: 'rgba(16, 185, 129, 0.16)', arc: '#10b981', text: '#6ee7b7' },
+        lancip: { stroke: '#38bdf8', fill: 'rgba(56, 189, 248, 0.16)', arc: '#38bdf8', text: '#7dd3fc' },
+        tumpul: { stroke: '#fb923c', fill: 'rgba(251, 146, 60, 0.18)', arc: '#fb923c', text: '#fdba74' },
+        bukan:  { stroke: '#f43f5e', fill: 'rgba(244, 63, 94, 0.08)',  arc: '#f43f5e', text: '#fda4af' }
+      };
+      const theme = palette[kind];
+
+      // KASUS KHUSUS: a + b <= c -> Tidak dapat menutup menjadi segitiga
+      if (kind === 'bukan') {
+        const usableW = width - 110;
+        const scale = usableW / Math.max(c, 1);
+        const lenC = c * scale;
+        const lenA = a * scale;
+        const lenB = b * scale;
+
+        const yBase = height * 0.62;
+        const xA = (width - lenC) / 2;
+        const xB = xA + lenC;
+
+        // Garis sisi terpanjang c di bagian bawah
+        const lineC = document.createElementNS(svgNS, 'line');
+        lineC.setAttribute('x1', xA);
+        lineC.setAttribute('y1', yBase);
+        lineC.setAttribute('x2', xB);
+        lineC.setAttribute('y2', yBase);
+        lineC.setAttribute('stroke', '#fbbf24');
+        lineC.setAttribute('stroke-width', '4');
+        lineC.setAttribute('stroke-linecap', 'round');
+        svgEl.appendChild(lineC);
+
+        // Rentangkan sisi a dari kiri (A) dan sisi b dari kanan (B) dengan sedikit sudut terangkat
+        const liftAngle = 0.28; // radian ke atas
+        const axEnd = xA + lenB * Math.cos(liftAngle);
+        const ayEnd = yBase - lenB * Math.sin(liftAngle);
+
+        const bxEnd = xB - lenA * Math.cos(liftAngle);
+        const byEnd = yBase - lenA * Math.sin(liftAngle);
+
+        const lineB = document.createElementNS(svgNS, 'line');
+        lineB.setAttribute('x1', xA);
+        lineB.setAttribute('y1', yBase);
+        lineB.setAttribute('x2', axEnd);
+        lineB.setAttribute('y2', ayEnd);
+        lineB.setAttribute('stroke', '#818cf8');
+        lineB.setAttribute('stroke-width', '3.5');
+        lineB.setAttribute('stroke-linecap', 'round');
+        svgEl.appendChild(lineB);
+
+        const lineA = document.createElementNS(svgNS, 'line');
+        lineA.setAttribute('x1', xB);
+        lineA.setAttribute('y1', yBase);
+        lineA.setAttribute('x2', bxEnd);
+        lineA.setAttribute('y2', byEnd);
+        lineA.setAttribute('stroke', '#38bdf8');
+        lineA.setAttribute('stroke-width', '3.5');
+        lineA.setAttribute('stroke-linecap', 'round');
+        svgEl.appendChild(lineA);
+
+        // Busur jangkauan putus-putus agar siswa melihat kedua sisi tidak menyentuh satu sama lain
+        const reachB = document.createElementNS(svgNS, 'path');
+        reachB.setAttribute('d', `M ${xA + lenB} ${yBase} A ${lenB} ${lenB} 0 0 0 ${axEnd} ${ayEnd}`);
+        reachB.setAttribute('fill', 'none');
+        reachB.setAttribute('stroke', 'rgba(129, 140, 248, 0.45)');
+        reachB.setAttribute('stroke-dasharray', '4,4');
+        svgEl.appendChild(reachB);
+
+        const reachA = document.createElementNS(svgNS, 'path');
+        reachA.setAttribute('d', `M ${xB - lenA} ${yBase} A ${lenA} ${lenA} 0 0 1 ${bxEnd} ${byEnd}`);
+        reachA.setAttribute('fill', 'none');
+        reachA.setAttribute('stroke', 'rgba(56, 189, 248, 0.45)');
+        reachA.setAttribute('stroke-dasharray', '4,4');
+        svgEl.appendChild(reachA);
+
+        // Tanda silang di tengah celah
+        const gapX = (axEnd + bxEnd) / 2;
+        const gapY = (ayEnd + byEnd) / 2 - 14;
+        const warnTxt = document.createElementNS(svgNS, 'text');
+        warnTxt.setAttribute('x', gapX);
+        warnTxt.setAttribute('y', gapY);
+        warnTxt.setAttribute('text-anchor', 'middle');
+        warnTxt.setAttribute('fill', '#fda4af');
+        warnTxt.setAttribute('font-size', '12');
+        warnTxt.setAttribute('font-weight', '700');
+        warnTxt.textContent = `a + b (${fmtNum(a + b)}) ≤ c (${fmtNum(c)}) • Tidak Menyambung`;
+        svgEl.appendChild(warnTxt);
+
+        // Label sisi a, b, c
+        const lblC = document.createElementNS(svgNS, 'text');
+        lblC.setAttribute('x', (xA + xB) / 2);
+        lblC.setAttribute('y', yBase + 22);
+        lblC.setAttribute('text-anchor', 'middle');
+        lblC.setAttribute('fill', '#fbbf24');
+        lblC.setAttribute('font-family', 'JetBrains Mono, monospace');
+        lblC.setAttribute('font-size', '13');
+        lblC.setAttribute('font-weight', '800');
+        lblC.textContent = `c = ${fmtNum(c)} (terpanjang)`;
+        svgEl.appendChild(lblC);
+
+        const lblB = document.createElementNS(svgNS, 'text');
+        lblB.setAttribute('x', (xA + axEnd) / 2 - 10);
+        lblB.setAttribute('y', (yBase + ayEnd) / 2 - 6);
+        lblB.setAttribute('text-anchor', 'end');
+        lblB.setAttribute('fill', '#a5b4fc');
+        lblB.setAttribute('font-family', 'JetBrains Mono, monospace');
+        lblB.setAttribute('font-size', '12');
+        lblB.setAttribute('font-weight', '700');
+        lblB.textContent = `b = ${fmtNum(b)}`;
+        svgEl.appendChild(lblB);
+
+        const lblA = document.createElementNS(svgNS, 'text');
+        lblA.setAttribute('x', (xB + bxEnd) / 2 + 10);
+        lblA.setAttribute('y', (yBase + byEnd) / 2 - 6);
+        lblA.setAttribute('text-anchor', 'start');
+        lblA.setAttribute('fill', '#7dd3fc');
+        lblA.setAttribute('font-family', 'JetBrains Mono, monospace');
+        lblA.setAttribute('font-size', '12');
+        lblA.setAttribute('font-weight', '700');
+        lblA.textContent = `a = ${fmtNum(a)}`;
+        svgEl.appendChild(lblA);
+
+        return;
+      }
+
+      // SEGITIGA VALID: Tempatkan titik sudut γ (puncak C) di atas, sisi CA = b di kiri, sisi CB = a di kanan, sisi AB = c di bawah
+      // Menggunakan hukum kosinus pada sudut puncak γ (di titik C):
+      // Misalkan sisi CB berarah sudut phi1 dan sisi CA berarah sudut phi2 dari titik C.
+      const gammaRad = (angleDeg * Math.PI) / 180;
+
+      // Posisikan segitiga agar simetris secara visual di sekitar garis vertikal tengah
+      // Sudut CB (panjang a) ke kanan-bawah, sudut CA (panjang b) ke kiri-bawah
+      // Dengan aturan kosinus pada sisi bawah AB = c:
+      // cos(alpha) = (b^2 + c^2 - a^2) / (2*b*c)
+      const cosAlpha = Math.min(1, Math.max(-1, (b * b + c * c - a * a) / (2 * b * c)));
+      const alphaRad = Math.acos(cosAlpha);
+
+      // Titik A (kiri bawah) di (0, 0), Titik B (kanan bawah) di (c, 0) dalam ruang lokal
+      // Titik C (di hadapan sisi c) berada di:
+      // xC = b * cos(alpha), yC = b * sin(alpha) [ke atas]
+      const xA_loc = 0;
+      const yA_loc = 0;
+      const xB_loc = c;
+      const yB_loc = 0;
+      const xC_loc = b * Math.cos(alphaRad);
+      const yC_loc = b * Math.sin(alphaRad);
+
+      const minX = Math.min(xA_loc, xB_loc, xC_loc);
+      const maxX = Math.max(xA_loc, xB_loc, xC_loc);
+      const minY = Math.min(yA_loc, yB_loc, yC_loc);
+      const maxY = Math.max(yA_loc, yB_loc, yC_loc);
+
+      const spanW = Math.max(maxX - minX, 1);
+      const spanH = Math.max(maxY - minY, 1);
+
+      const padX = 76;
+      const padY = 64;
+      const scale = Math.min((width - padX * 2) / spanW, (height - padY * 2) / spanH);
+
+      const centerLocX = (minX + maxX) / 2;
+      const centerLocY = (minY + maxY) / 2;
+
+      const toSvg = (lx, ly) => ({
+        x: width / 2 + (lx - centerLocX) * scale,
+        y: height / 2 - (ly - centerLocY) * scale
+      });
+
+      const ptA = toSvg(xA_loc, yA_loc);
+      const ptB = toSvg(xB_loc, yB_loc);
+      const ptC = toSvg(xC_loc, yC_loc);
+
+      // Gambar poligon segitiga
+      const poly = document.createElementNS(svgNS, 'polygon');
+      poly.setAttribute('points', `${ptA.x.toFixed(1)},${ptA.y.toFixed(1)} ${ptB.x.toFixed(1)},${ptB.y.toFixed(1)} ${ptC.x.toFixed(1)},${ptC.y.toFixed(1)}`);
+      poly.setAttribute('fill', theme.fill);
+      poly.setAttribute('stroke', theme.stroke);
+      poly.setAttribute('stroke-width', '3');
+      poly.setAttribute('stroke-linejoin', 'round');
+      svgEl.appendChild(poly);
+
+      // Gambar Busur Penanda Sudut γ di titik C (di hadapan sisi terpanjang c)
+      if (showAngleArc) {
+        const vCA = { x: ptA.x - ptC.x, y: ptA.y - ptC.y };
+        const vCB = { x: ptB.x - ptC.x, y: ptB.y - ptC.y };
+        const angCA = Math.atan2(vCA.y, vCA.x);
+        const angCB = Math.atan2(vCB.y, vCB.x);
+
+        // Hitung selisih sudut terpendek antar dua sinar dari C
+        let diff = angCB - angCA;
+        while (diff <= -Math.PI) diff += Math.PI * 2;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+
+        const startAng = diff >= 0 ? angCA : angCB;
+        const endAng = diff >= 0 ? angCB : angCA;
+        const arcR = Math.min(34, Math.max(20, Math.min(Math.hypot(vCA.x, vCA.y), Math.hypot(vCB.x, vCB.y)) * 0.36));
+
+        const sx = ptC.x + arcR * Math.cos(startAng);
+        const sy = ptC.y + arcR * Math.sin(startAng);
+        const ex = ptC.x + arcR * Math.cos(endAng);
+        const ey = ptC.y + arcR * Math.sin(endAng);
+
+        if (Math.abs(kind) === 'siku' || kind === 'siku') {
+          // Simbol kotak siku-siku 90° yang tegas
+          const u1 = { x: vCA.x / (Math.hypot(vCA.x, vCA.y) || 1), y: vCA.y / (Math.hypot(vCA.x, vCA.y) || 1) };
+          const u2 = { x: vCB.x / (Math.hypot(vCB.x, vCB.y) || 1), y: vCB.y / (Math.hypot(vCB.x, vCB.y) || 1) };
+          const sqLen = Math.min(20, arcR * 0.85);
+
+          const m1 = { x: ptC.x + u1.x * sqLen, y: ptC.y + u1.y * sqLen };
+          const m2 = { x: ptC.x + u1.x * sqLen + u2.x * sqLen, y: ptC.y + u1.y * sqLen + u2.y * sqLen };
+          const m3 = { x: ptC.x + u2.x * sqLen, y: ptC.y + u2.y * sqLen };
+
+          const sqPoly = document.createElementNS(svgNS, 'polygon');
+          sqPoly.setAttribute('points', `${ptC.x},${ptC.y} ${m1.x},${m1.y} ${m2.x},${m2.y} ${m3.x},${m3.y}`);
+          sqPoly.setAttribute('fill', 'rgba(16, 185, 129, 0.28)');
+          sqPoly.setAttribute('stroke', '#34d399');
+          sqPoly.setAttribute('stroke-width', '2');
+          svgEl.appendChild(sqPoly);
+        } else {
+          const largeArc = Math.abs(endAng - startAng) > Math.PI ? 1 : 0;
+          const arcPath = document.createElementNS(svgNS, 'path');
+          arcPath.setAttribute('d', `M ${sx.toFixed(1)} ${sy.toFixed(1)} A ${arcR.toFixed(1)} ${arcR.toFixed(1)} 0 ${largeArc} 1 ${ex.toFixed(1)} ${ey.toFixed(1)}`);
+          arcPath.setAttribute('fill', theme.fill);
+          arcPath.setAttribute('stroke', theme.arc);
+          arcPath.setAttribute('stroke-width', '2.5');
+          svgEl.appendChild(arcPath);
+        }
+
+        // Label besar sudut γ di dekat titik C
+        const midAng = (startAng + endAng) / 2;
+        const labelR = arcR + 18;
+        const angTxt = document.createElementNS(svgNS, 'text');
+        angTxt.setAttribute('x', (ptC.x + labelR * Math.cos(midAng)).toFixed(1));
+        angTxt.setAttribute('y', (ptC.y + labelR * Math.sin(midAng) + 4).toFixed(1));
+        angTxt.setAttribute('text-anchor', 'middle');
+        angTxt.setAttribute('fill', theme.text);
+        angTxt.setAttribute('font-family', 'JetBrains Mono, monospace');
+        angTxt.setAttribute('font-size', '12');
+        angTxt.setAttribute('font-weight', '800');
+        angTxt.textContent = `${fmtNum(angleDeg)}°`;
+        svgEl.appendChild(angTxt);
+      }
+
+      // Titik sudut C di puncak
+      const dotC = document.createElementNS(svgNS, 'circle');
+      dotC.setAttribute('cx', ptC.x);
+      dotC.setAttribute('cy', ptC.y);
+      dotC.setAttribute('r', '4.5');
+      dotC.setAttribute('fill', theme.stroke);
+      svgEl.appendChild(dotC);
+
+      const lblVertexC = document.createElementNS(svgNS, 'text');
+      lblVertexC.setAttribute('x', ptC.x);
+      lblVertexC.setAttribute('y', ptC.y - 12);
+      lblVertexC.setAttribute('text-anchor', 'middle');
+      lblVertexC.setAttribute('fill', '#e2e8f0');
+      lblVertexC.setAttribute('font-family', 'JetBrains Mono, monospace');
+      lblVertexC.setAttribute('font-size', '12');
+      lblVertexC.setAttribute('font-weight', '700');
+      lblVertexC.textContent = 'Sudut γ';
+      svgEl.appendChild(lblVertexC);
+
+      // Label panjang sisi a (CB), b (CA), dan c (AB)
+      const centroid = {
+        x: (ptA.x + ptB.x + ptC.x) / 3,
+        y: (ptA.y + ptB.y + ptC.y) / 3
+      };
+
+      function placeSideLabel(p1, p2, labelStr, colorHex, offsetDist = 18) {
+        const mx = (p1.x + p2.x) / 2;
+        const my = (p1.y + p2.y) / 2;
+        let vx = mx - centroid.x;
+        let vy = my - centroid.y;
+        const len = Math.hypot(vx, vy) || 1;
+        vx /= len;
+        vy /= len;
+
+        const tx = mx + vx * offsetDist;
+        const ty = my + vy * offsetDist;
+
+        const t = document.createElementNS(svgNS, 'text');
+        t.setAttribute('x', tx.toFixed(1));
+        t.setAttribute('y', (ty + 4).toFixed(1));
+        t.setAttribute('text-anchor', 'middle');
+        t.setAttribute('fill', colorHex);
+        t.setAttribute('font-family', 'JetBrains Mono, monospace');
+        t.setAttribute('font-size', '12.5');
+        t.setAttribute('font-weight', '800');
+        t.textContent = labelStr;
+        svgEl.appendChild(t);
+      }
+
+      placeSideLabel(ptA, ptC, `b = ${fmtNum(b)}`, '#a5b4fc', 20);
+      placeSideLabel(ptB, ptC, `a = ${fmtNum(a)}`, '#7dd3fc', 20);
+      placeSideLabel(ptA, ptB, `c = ${fmtNum(c)}`, '#fbbf24', 18);
+    }
+
+    // =========================================================================
+    // STATE & LOGIKA MODE 1: SIMULATOR 3 SISI BEBAS
+    // =========================================================================
+    const simState = {
+      a: 3,
+      b: 4,
+      c: 5
+    };
+
+    function syncInputsFromSimState() {
+      document.getElementById('rangeA').value = simState.a;
+      document.getElementById('numA').value = simState.a;
+      document.getElementById('rangeB').value = simState.b;
+      document.getElementById('numB').value = simState.b;
+      document.getElementById('rangeC').value = simState.c;
+      document.getElementById('numC').value = simState.c;
+    }
+
+    function setSimulatorPreset(a, b, c) {
+      simState.a = a;
+      simState.b = b;
+      simState.c = c;
+      syncInputsFromSimState();
+      updateSimulatorView();
+    }
+
+    function bindSideControls(sideKey, rangeId, numId) {
+      const rangeEl = document.getElementById(rangeId);
+      const numEl = document.getElementById(numId);
+
+      rangeEl.addEventListener('input', (e) => {
+        const val = Math.max(0.5, Number(e.target.value) || 1);
+        simState[sideKey] = val;
+        numEl.value = val;
+        updateSimulatorView();
+      });
+
+      numEl.addEventListener('input', (e) => {
+        const raw = Number(e.target.value);
+        if (raw > 0) {
+          const clamped = Math.min(30, Math.max(0.5, raw));
+          simState[sideKey] = clamped;
+          if (clamped <= Number(rangeEl.max)) {
+            rangeEl.value = clamped;
+          }
+          updateSimulatorView();
+        }
+      });
+    }
+
+    function updateSimulatorView() {
+      const res = analyzeTriangleSides(simState.a, simState.b, simState.c);
+      const svgEl = document.getElementById('simSvg');
+      renderTriangleOnSvg(svgEl, res, { width: 520, height: 390, showAngleArc: true });
+
+      document.getElementById('simCanvasMeta').textContent =
+        `diuji: a=${fmtNum(res.a)}, b=${fmtNum(res.b)}, c=${fmtNum(res.c)}`;
+      document.getElementById('longestSideHint').textContent =
+        `terpanjang c = ${fmtNum(res.c)}`;
+
+      document.getElementById('calcValC2').textContent = fmtNum(res.c2);
+      document.getElementById('calcValAB2').textContent = fmtNum(res.ab2);
+      document.getElementById('calcDetailFormula').textContent =
+        `${fmtNum(res.c)}² = ${fmtNum(res.c2)}   |   ${fmtNum(res.a)}² + ${fmtNum(res.b)}² = ${fmtNum(res.a2)} + ${fmtNum(res.b2)} = ${fmtNum(res.ab2)}`;
+
+      const relEl = document.getElementById('calcRelSymbol');
+      const angleBadge = document.getElementById('simAngleBadge');
+      const card = document.getElementById('simConclusionCard');
+      const verdictBox = document.getElementById('simVerdictBox');
+      const verdictTitle = document.getElementById('simVerdictTitle');
+      const verdictDesc = document.getElementById('simVerdictDesc');
+
+      if (res.kind === 'bukan') {
+        relEl.textContent = '×';
+        relEl.className = 'text-lg sm:text-xl font-extrabold text-rose-400';
+        angleBadge.textContent = 'γ = —';
+        angleBadge.className = 'px-2.5 py-0.5 rounded-full font-mono text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/35';
+
+        card.className = 'bg-slate-900/90 border-2 border-rose-500/50 rounded-2xl p-4 sm:p-5 space-y-3 transition-colors';
+        verdictBox.className = 'rounded-xl p-3.5 bg-rose-500/15 border border-rose-500/40 text-rose-100 text-xs sm:text-sm leading-relaxed';
+        verdictTitle.textContent = '⛔ Segitiga Tidak Dapat Terbentuk';
+        verdictTitle.className = 'font-extrabold text-rose-300 text-sm sm:text-base';
+        verdictDesc.textContent =
+          `Peringatan ketaksamaan segitiga: jumlah dua sisi pendek (${fmtNum(res.a)} + ${fmtNum(res.b)} = ${fmtNum(res.a + res.b)}) tidak lebih besar dari sisi terpanjang (${fmtNum(res.c)}). Kedua sisi tidak cukup panjang untuk saling bertemu.`;
+      } else if (res.kind === 'siku') {
+        relEl.textContent = '=';
+        relEl.className = 'text-lg sm:text-xl font-extrabold text-emerald-400';
+        angleBadge.textContent = 'γ = 90°';
+        angleBadge.className = 'px-2.5 py-0.5 rounded-full font-mono text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35';
+
+        card.className = 'bg-slate-900/90 border-2 border-emerald-500/50 rounded-2xl p-4 sm:p-5 space-y-3 transition-colors';
+        verdictBox.className = 'rounded-xl p-3.5 bg-emerald-500/15 border border-emerald-500/40 text-emerald-100 text-xs sm:text-sm leading-relaxed';
+        verdictTitle.textContent = '✓ Segitiga Siku-Siku (Sudut 90°)';
+        verdictTitle.className = 'font-extrabold text-emerald-300 text-sm sm:text-base';
+        verdictDesc.textContent =
+          `Karena c² = a² + b² (${fmtNum(res.c2)} = ${fmtNum(res.ab2)}), kebalikan Teorema Pythagoras terpenuhi sehingga sudut γ di hadapan sisi terpanjang tepat 90° (menyala hijau).`;
+      } else if (res.kind === 'lancip') {
+        relEl.textContent = '<';
+        relEl.className = 'text-lg sm:text-xl font-extrabold text-sky-400';
+        angleBadge.textContent = `γ = ${fmtNum(res.angleDeg)}° (< 90°)`;
+        angleBadge.className = 'px-2.5 py-0.5 rounded-full font-mono text-xs font-extrabold bg-sky-500/20 text-sky-300 border border-sky-500/35';
+
+        card.className = 'bg-slate-900/90 border-2 border-sky-500/50 rounded-2xl p-4 sm:p-5 space-y-3 transition-colors';
+        verdictBox.className = 'rounded-xl p-3.5 bg-sky-500/15 border border-sky-500/40 text-sky-100 text-xs sm:text-sm leading-relaxed';
+        verdictTitle.textContent = '🔷 Segitiga Lancip (Sudut < 90°)';
+        verdictTitle.className = 'font-extrabold text-sky-300 text-sm sm:text-base';
+        verdictDesc.textContent =
+          `Karena c² < a² + b² (${fmtNum(res.c2)} < ${fmtNum(res.ab2)}), sisi terpanjang lebih pendek dari hipotenusa siku-siku sehingga sudut γ menyempit menjadi lancip (${fmtNum(res.angleDeg)}° < 90°, menyala biru).`;
+      } else {
+        relEl.textContent = '>';
+        relEl.className = 'text-lg sm:text-xl font-extrabold text-orange-400';
+        angleBadge.textContent = `γ = ${fmtNum(res.angleDeg)}° (> 90°)`;
+        angleBadge.className = 'px-2.5 py-0.5 rounded-full font-mono text-xs font-extrabold bg-orange-500/20 text-orange-300 border border-orange-500/35';
+
+        card.className = 'bg-slate-900/90 border-2 border-orange-500/50 rounded-2xl p-4 sm:p-5 space-y-3 transition-colors';
+        verdictBox.className = 'rounded-xl p-3.5 bg-orange-500/15 border border-orange-500/40 text-orange-100 text-xs sm:text-sm leading-relaxed';
+        verdictTitle.textContent = '🔶 Segitiga Tumpul (Sudut > 90°)';
+        verdictTitle.className = 'font-extrabold text-orange-300 text-sm sm:text-base';
+        verdictDesc.textContent =
+          `Karena c² > a² + b² (${fmtNum(res.c2)} > ${fmtNum(res.ab2)}), sisi terpanjang lebih panjang dari hipotenusa siku-siku sehingga sudut γ melebar menjadi tumpul (${fmtNum(res.angleDeg)}° > 90°, menyala oranye).`;
+      }
+    }
+
+    // =========================================================================
+    // DATA & LOGIKA MODE 2: TANTANGAN "INSPEKTUR BANGUNAN" (6 KASUS)
+    // =========================================================================
+    const inspectorCases = [
+      {
+        id: 1,
+        code: 'PROYEK #01',
+        title: 'Siku Penyangga Rak Dinding',
+        unit: 'cm',
+        sides: [9, 12, 15],
+        expectedKind: 'siku',
+        story: 'Seorang tukang menyiapkan tiga batang besi berukuran 9 cm, 12 cm, dan 15 cm untuk membuat siku penyangga rak.',
+        explanation: 'Urutkan sisi: 9, 12, dan 15 (terpanjang). Karena 15² = 225 dan 9² + 12² = 81 + 144 = 225 (c² = a² + b²), kerangka ini membentuk Segitiga Siku-Siku (sudut 90°).'
+      },
+      {
+        id: 2,
+        code: 'PROYEK #02',
+        title: 'Bingkai Segitiga Hiasan Panggung',
+        unit: 'm',
+        sides: [7, 8, 9],
+        expectedKind: 'lancip',
+        story: 'Tim dekorasi merangkai tiga kasau kayu sepanjang 7 m, 8 m, dan 9 m untuk hiasan panggung.',
+        explanation: 'Sisi terpanjang adalah 9 m. Didapat 9² = 81, sedangkan 7² + 8² = 49 + 64 = 113. Karena c² < a² + b² (81 < 113), sudut terbesarnya kurang dari 90° sehingga menjadi Segitiga Lancip.'
+      },
+      {
+        id: 3,
+        code: 'PROYEK #03',
+        title: 'Penopang Atap Teras (Angka Teracak)',
+        unit: 'm',
+        sides: [10, 6, 8],
+        expectedKind: 'siku',
+        story: 'Tiga balok tercatat dengan urutan ukuran 10 m, 6 m, dan 8 m. Perhatikan bahwa angka terbesar tidak ditulis di posisi terakhir!',
+        explanation: 'Selalu ambil sisi terpanjang sebagai c, yaitu 10 m (bukan angka terakhir). Cek: 10² = 100 dan 6² + 8² = 36 + 64 = 100. Maka ini adalah Segitiga Siku-Siku.'
+      },
+      {
+        id: 4,
+        code: 'PROYEK #04',
+        title: 'Rangka Atap Pelana Lebar',
+        unit: 'm',
+        sides: [5, 7, 9],
+        expectedKind: 'tumpul',
+        story: 'Proyek atap menggunakan tiga batang baja ringan dengan panjang 5 m, 7 m, dan 9 m.',
+        explanation: 'Sisi terpanjang adalah 9 m. Hitung: 9² = 81, sedangkan 5² + 7² = 25 + 49 = 74. Karena c² > a² + b² (81 > 74), sudut di hadapan sisi 9 m lebih besar dari 90° (Segitiga Tumpul).'
+      },
+      {
+        id: 5,
+        code: 'PROYEK #05',
+        title: 'Pengecekan Sisa Potongan Besi',
+        unit: 'm',
+        sides: [3, 4, 8],
+        expectedKind: 'bukan',
+        story: 'Seorang siswa mencoba menyambungkan tiga potongan besi berukuran 3 m, 4 m, dan 8 m menjadi satu segitiga tertutup.',
+        explanation: 'Cek ketaksamaan segitiga terlebih dahulu: 3 + 4 = 7 m, padahal sisi terpanjangnya 8 m. Karena a + b ≤ c (7 ≤ 8), kedua sisi pendek tidak cukup panjang untuk bertemu—hasilnya Bukan Segitiga.'
+      },
+      {
+        id: 6,
+        code: 'PROYEK #06',
+        title: 'Kawat Pengikat Tiang (Skala Desimal)',
+        unit: 'm',
+        sides: [0.6, 0.8, 1.0],
+        expectedKind: 'siku',
+        story: 'Pada model skala kecil, tiga kawat berukuran 0,6 m, 0,8 m, dan 1,0 m diuji ketepatannya.',
+        explanation: 'Pada skala desimal (kelipatan 0,2 dari 3-4-5): (1,0)² = 1,00 dan (0,6)² + (0,8)² = 0,36 + 0,64 = 1,00. Karena c² = a² + b², rangka ini membentuk Segitiga Siku-Siku.'
+      }
+    ];
+
+    const inspState = {
+      currentIdx: 0,
+      selectedPrediction: null,
+      cases: inspectorCases.map(() => ({
+        tested: false,
+        prediction: null,
+        correct: false,
+        points: 0
+      }))
+    };
+
+    function selectPrediction(predKey) {
+      const idx = inspState.currentIdx;
+      if (inspState.cases[idx].tested) return;
+
+      inspState.selectedPrediction = predKey;
+
+      const labelMap = {
+        siku: '📐 Segitiga Siku-Siku',
+        lancip: '🔷 Segitiga Lancip',
+        tumpul: '🔶 Segitiga Tumpul',
+        bukan: '⛔ Bukan Segitiga'
+      };
+
+      document.querySelectorAll('.pred-btn').forEach(btn => {
+        const k = btn.getAttribute('data-pred');
+        if (k === predKey) {
+          btn.className = 'pred-btn py-3 px-3.5 rounded-xl bg-indigo-600/30 border-2 border-indigo-400 text-left text-xs sm:text-sm font-extrabold text-white transition cursor-pointer';
+        } else {
+          btn.className = 'pred-btn py-3 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-left text-xs sm:text-sm font-bold text-slate-300 transition cursor-pointer';
+        }
+      });
+
+      const hintEl = document.getElementById('predSelectedHint');
+      hintEl.textContent = `Prediksi dipilih: ${labelMap[predKey]}`;
+      hintEl.className = 'text-xs font-semibold text-indigo-300';
+
+      const runBtn = document.getElementById('runMachineBtn');
+      runBtn.disabled = false;
+      runBtn.className = 'w-full sm:w-auto px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition cursor-pointer';
+    }
+
+    function renderInspectorCase() {
+      const idx = inspState.currentIdx;
+      const cData = inspectorCases[idx];
+      const cProg = inspState.cases[idx];
+
+      inspState.selectedPrediction = cProg.tested ? cProg.prediction : null;
+
+      document.getElementById('inspCaseCounterBadge').textContent = `Kasus ${idx + 1} / ${inspectorCases.length}`;
+      const totalScore = inspState.cases.reduce((sum, item) => sum + item.points, 0);
+      document.getElementById('inspScoreBadge').textContent = `Skor: ${totalScore} / 600`;
+
+      // Render pill nomor kasus
+      const pillsEl = document.getElementById('inspectorCasePills');
+      pillsEl.innerHTML = '';
+      inspectorCases.forEach((item, i) => {
+        const p = inspState.cases[i];
+        const b = document.createElement('button');
+        b.type = 'button';
+        let cls = 'px-3 py-1.5 rounded-lg font-mono text-xs font-bold border transition cursor-pointer ';
+        if (i === idx) {
+          cls += 'bg-indigo-600 border-indigo-400 text-white ring-2 ring-indigo-400/40';
+        } else if (p.tested) {
+          cls += p.correct
+            ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-300'
+            : 'bg-rose-500/20 border-rose-500/40 text-rose-300';
+        } else {
+          cls += 'bg-slate-800/80 border-slate-700 text-slate-300 hover:bg-slate-800';
+        }
+        b.className = cls;
+        b.textContent = p.tested ? `#${i + 1} ${p.correct ? '✓' : '✕'}` : `Kasus #${i + 1}`;
+        b.onclick = () => {
+          inspState.currentIdx = i;
+          renderInspectorCase();
+        };
+        pillsEl.appendChild(b);
+      });
+
+      document.getElementById('inspCaseCode').textContent = cData.code;
+      document.getElementById('inspCaseUnitTag').textContent = `Satuan: ${cData.unit}`;
+      document.getElementById('inspCaseTitle').textContent = cData.title;
+      document.getElementById('inspCaseStory').textContent = cData.story;
+
+      // Render 3 kartu ukuran material
+      const matCards = document.getElementById('inspMaterialCards');
+      matCards.innerHTML = '';
+      cData.sides.forEach((sVal, sIdx) => {
+        const div = document.createElement('div');
+        div.className = 'bg-slate-950/85 border border-slate-800 rounded-xl p-2.5';
+        div.innerHTML = `
+          <div class="text-[10px] text-slate-400">Batang ${sIdx + 1}</div>
+          <div class="text-base sm:text-lg font-extrabold text-white mt-0.5">${fmtNum(sVal)} <span class="text-xs font-normal text-slate-400">${cData.unit}</span></div>
+        `;
+        matCards.appendChild(div);
+      });
+
+      const miniSvg = document.getElementById('inspMiniSvg');
+      const resultPanel = document.getElementById('inspResultPanel');
+      const runBtn = document.getElementById('runMachineBtn');
+      const hintEl = document.getElementById('predSelectedHint');
+
+      if (!cProg.tested) {
+        document.getElementById('inspMonitorStatus').textContent = 'MENUNGGU PREDIKSI & UJI';
+        document.getElementById('inspMonitorStatus').className = 'text-amber-300';
+
+        // Tampilkan pratinjau netral sebelum mesin dijalankan
+        miniSvg.innerHTML = `
+          <rect width="420" height="270" fill="#070d19" />
+          <text x="210" y="122" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700">
+            MATERIAL SIAP DIUJI: ${cData.sides.map(v => fmtNum(v) + ' ' + cData.unit).join(' • ')}
+          </text>
+          <text x="210" y="148" text-anchor="middle" fill="#64748b" font-family="Inter, sans-serif" font-size="12">
+            Pilih prediksimu di sebelah kiri lalu klik "Uji dengan Mesin"
+          </text>
+        `;
+
+        resultPanel.classList.add('hidden');
+        document.querySelectorAll('.pred-btn').forEach(btn => {
+          btn.disabled = false;
+          btn.className = 'pred-btn py-3 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-left text-xs sm:text-sm font-bold text-white transition cursor-pointer';
+        });
+        hintEl.textContent = 'Belum ada prediksi dipilih';
+        hintEl.className = 'text-xs text-slate-400';
+
+        runBtn.disabled = true;
+        runBtn.className = 'w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-800 text-slate-500 border border-slate-700 font-bold text-xs sm:text-sm transition cursor-not-allowed';
+      } else {
+        // Sudah diuji: tampilkan visualisasi segitiga asli & pembahasan
+        const analysis = analyzeTriangleSides(cData.sides[0], cData.sides[1], cData.sides[2]);
+        renderTriangleOnSvg(miniSvg, analysis, { width: 420, height: 270, showAngleArc: true });
+
+        document.getElementById('inspMonitorStatus').textContent = `HASIL: ${analysis.label.toUpperCase()}`;
+        document.getElementById('inspMonitorStatus').className = cProg.correct ? 'text-emerald-400 font-bold' : 'text-rose-400 font-bold';
+
+        document.querySelectorAll('.pred-btn').forEach(btn => {
+          btn.disabled = true;
+          const k = btn.getAttribute('data-pred');
+          if (k === cData.expectedKind) {
+            btn.className = 'pred-btn py-3 px-3.5 rounded-xl bg-emerald-600/25 border-2 border-emerald-400 text-left text-xs sm:text-sm font-extrabold text-emerald-200';
+          } else if (k === cProg.prediction && !cProg.correct) {
+            btn.className = 'pred-btn py-3 px-3.5 rounded-xl bg-rose-600/25 border-2 border-rose-400 text-left text-xs sm:text-sm font-bold text-rose-200';
+          } else {
+            btn.className = 'pred-btn py-3 px-3.5 rounded-xl bg-slate-900/60 border border-slate-800 text-left text-xs sm:text-sm text-slate-500';
+          }
+        });
+
+        runBtn.disabled = true;
+        runBtn.className = 'w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-800/70 text-slate-400 border border-slate-700 font-bold text-xs sm:text-sm cursor-default';
+        hintEl.textContent = cProg.correct ? '✓ Prediksi tepat!' : '✕ Prediksi kurang tepat';
+        hintEl.className = cProg.correct ? 'text-xs font-bold text-emerald-400' : 'text-xs font-bold text-rose-400';
+
+        resultPanel.classList.remove('hidden');
+        resultPanel.className = cProg.correct
+          ? 'rounded-2xl p-4 sm:p-5 border border-emerald-500/40 bg-emerald-500/10 leading-relaxed animate-rise'
+          : 'rounded-2xl p-4 sm:p-5 border border-rose-500/40 bg-rose-500/10 leading-relaxed animate-rise';
+
+        const verdictEl = document.getElementById('inspResultVerdict');
+        verdictEl.textContent = cProg.correct
+          ? `✓ Prediksi Tepat — ${analysis.label}`
+          : `✕ Kurang Tepat — Mesin Membaca: ${analysis.label}`;
+        verdictEl.className = cProg.correct ? 'text-sm sm:text-base font-extrabold text-emerald-300' : 'text-sm sm:text-base font-extrabold text-rose-300';
+
+        const ptsBadge = document.getElementById('inspResultPoints');
+        ptsBadge.textContent = cProg.correct ? '+100 Poin' : '0 Poin';
+        ptsBadge.className = cProg.correct
+          ? 'font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-500/35'
+          : 'font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700';
+
+        const relSym = analysis.kind === 'bukan' ? '×' : (analysis.kind === 'siku' ? '=' : (analysis.kind === 'lancip' ? '<' : '>'));
+        document.getElementById('inspResultCalcLine').textContent =
+          `Urutan sisi (a, b, c): (${fmtNum(analysis.a)}, ${fmtNum(analysis.b)}, ${fmtNum(analysis.c)})  |  c² = ${fmtNum(analysis.c2)}  ${relSym}  a² + b² = ${fmtNum(analysis.ab2)}`;
+
+        document.getElementById('inspResultExplanation').textContent = cData.explanation;
+
+        const nextBtn = document.getElementById('inspNextCaseBtn');
+        const allDone = inspState.cases.every(item => item.tested);
+        if (idx < inspectorCases.length - 1) {
+          nextBtn.textContent = `Lanjut ke Kasus #${idx + 2} →`;
+        } else if (allDone) {
+          nextBtn.textContent = 'Lihat Ringkasan Hasil Inspeksi →';
+        } else {
+          nextBtn.textContent = 'Cek Kasus Lainnya →';
+        }
+      }
+    }
+
+    function runInspectorMachine() {
+      const idx = inspState.currentIdx;
+      const cData = inspectorCases[idx];
+      const cProg = inspState.cases[idx];
+      if (cProg.tested || !inspState.selectedPrediction) return;
+
+      cProg.tested = true;
+      cProg.prediction = inspState.selectedPrediction;
+      cProg.correct = (inspState.selectedPrediction === cData.expectedKind);
+      cProg.points = cProg.correct ? 100 : 0;
+
+      renderInspectorCase();
+      updateGlobalProgress();
+      renderSummaryTable();
+    }
+
+    function goNextInspectorCase() {
+      const idx = inspState.currentIdx;
+      const allDone = inspState.cases.every(item => item.tested);
+      if (idx < inspectorCases.length - 1) {
+        inspState.currentIdx++;
+        renderInspectorCase();
+      } else if (allDone) {
+        switchMode('summary');
+      } else {
+        const nextUntested = inspState.cases.findIndex(item => !item.tested);
+        if (nextUntested !== -1) {
+          inspState.currentIdx = nextUntested;
+          renderInspectorCase();
+        }
+      }
+    }
+
+    // =========================================================================
+    // MODE 3: RINGKASAN HASIL & NAVIGASI GLOBAL
+    // =========================================================================
+    const predDisplayMap = {
+      siku: 'Siku-Siku',
+      lancip: 'Lancip',
+      tumpul: 'Tumpul',
+      bukan: 'Bukan Segitiga'
+    };
+
+    function renderSummaryTable() {
+      const tbody = document.getElementById('summaryTableBody');
+      tbody.innerHTML = '';
+
+      let correctCount = 0;
+      let testedCount = 0;
+      let totalScore = 0;
+
+      inspectorCases.forEach((cData, idx) => {
+        const p = inspState.cases[idx];
+        const analysis = analyzeTriangleSides(cData.sides[0], cData.sides[1], cData.sides[2]);
+        if (p.tested) {
+          testedCount++;
+          totalScore += p.points;
+          if (p.correct) correctCount++;
+        }
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-900/50 transition';
+
+        const predLabel = p.tested ? predDisplayMap[p.prediction] : '<span class="text-slate-500">Belum diuji</span>';
+        const statusHtml = !p.tested
+          ? '<span class="px-2 py-0.5 rounded text-xs font-mono bg-slate-800 text-slate-400">Menunggu</span>'
+          : (p.correct
+            ? '<span class="px-2 py-0.5 rounded text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">✓ Tepat (+100)</span>'
+            : '<span class="px-2 py-0.5 rounded text-xs font-mono font-bold bg-rose-500/20 text-rose-300 border border-rose-500/35">✕ Meleset (0)</span>');
+
+        tr.innerHTML = `
+          <td class="py-3 px-3 sm:px-4 font-semibold text-white">#${idx + 1} ${cData.title}</td>
+          <td class="py-3 px-3 sm:px-4 font-mono text-xs text-slate-300">${cData.sides.map(v => fmtNum(v)).join(', ')} ${cData.unit}</td>
+          <td class="py-3 px-3 sm:px-4 text-xs font-semibold text-indigo-300">${predLabel}</td>
+          <td class="py-3 px-3 sm:px-4 text-xs font-bold text-amber-300">${analysis.label}</td>
+          <td class="py-3 px-3 sm:px-4 text-right">${statusHtml}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const accuracy = testedCount > 0 ? Math.round((correctCount / testedCount) * 100) : 0;
+      document.getElementById('summaryScoreNum').textContent = totalScore;
+      document.getElementById('summaryAccuracyNum').textContent = `${accuracy}%`;
+
+      const leadEl = document.getElementById('summaryLeadText');
+      if (testedCount === inspectorCases.length) {
+        leadEl.innerHTML = `Kamu telah menyelesaikan seluruh <strong>6 kasus Inspektur Bangunan</strong> dengan skor <strong class="text-emerald-300">${totalScore} / 600</strong> dan akurasi prediksi <strong class="text-indigo-300">${accuracy}%</strong>. Gunakan ringkasan aturan di bawah sebagai panduan kebalikan Teorema Pythagoras.`;
+      } else {
+        leadEl.textContent = `Baru ${testedCount} dari 6 kasus yang diuji. Selesaikan seluruh kasus di Mode Inspektur Bangunan untuk mendapatkan laporan lengkap!`;
+      }
+    }
+
+    function updateGlobalProgress() {
+      const testedCount = inspState.cases.filter(item => item.tested).length;
+      const pct = Math.round((testedCount / inspectorCases.length) * 100);
+
+      document.getElementById('globalProgressBar').style.width = `${pct}%`;
+      document.getElementById('progressPctLabel').textContent = `${pct}%`;
+      document.getElementById('navCaseCount').textContent = `${testedCount}/6`;
+
+      if (testedCount === 0) {
+        document.getElementById('progressCaption').textContent = 'Eksplorasi bebas atau selesaikan 6 kasus Inspektur Bangunan';
+      } else if (testedCount < 6) {
+        document.getElementById('progressCaption').textContent = `Inspektur Bangunan: ${testedCount} dari 6 kasus telah diuji`;
+      } else {
+        document.getElementById('progressCaption').textContent = '✓ Seluruh 6 kasus Inspektur Bangunan telah tuntas diuji!';
+      }
+    }
+
+    function switchMode(modeName) {
+      const views = {
+        simulator: document.getElementById('view-simulator'),
+        inspector: document.getElementById('view-inspector'),
+        summary: document.getElementById('view-summary')
+      };
+
+      Object.keys(views).forEach(k => {
+        if (k === modeName) {
+          views[k].classList.remove('hidden');
+          views[k].classList.remove('animate-rise');
+          void views[k].offsetWidth;
+          views[k].classList.add('animate-rise');
+        } else {
+          views[k].classList.add('hidden');
+        }
+      });
+
+      const tabSim = document.getElementById('tabSimulator');
+      const tabIns = document.getElementById('tabInspector');
+      const tabSum = document.getElementById('tabSummary');
+      const badge = document.getElementById('headerModeBadge');
+
+      const baseTabCls = 'py-2 px-3 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-slate-300 text-center truncate transition cursor-pointer';
+      tabSim.className = baseTabCls;
+      tabIns.className = baseTabCls;
+      tabSum.className = baseTabCls;
+
+      if (modeName === 'simulator') {
+        tabSim.className = 'py-2 px-3 rounded-xl bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-center truncate transition cursor-pointer';
+        badge.textContent = 'Mode Simulator';
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-cyan-500/15 text-cyan-300 border border-cyan-500/30';
+        updateSimulatorView();
+      } else if (modeName === 'inspector') {
+        tabIns.className = 'py-2 px-3 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-center truncate transition cursor-pointer';
+        badge.textContent = 'Mode Inspektur';
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        renderInspectorCase();
+      } else {
+        tabSum.className = 'py-2 px-3 rounded-xl bg-indigo-500/25 border border-indigo-400/50 text-indigo-200 text-center truncate transition cursor-pointer';
+        badge.textContent = 'Ringkasan Hasil';
+        badge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30';
+        renderSummaryTable();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetInspectorChallenge() {
+      inspState.currentIdx = 0;
+      inspState.selectedPrediction = null;
+      inspState.cases = inspectorCases.map(() => ({
+        tested: false,
+        prediction: null,
+        correct: false,
+        points: 0
+      }));
+      updateGlobalProgress();
+      renderSummaryTable();
+      switchMode('inspector');
+    }
+
+    // Inisialisasi saat halaman siap
+    window.onload = function () {
+      bindSideControls('a', 'rangeA', 'numA');
+      bindSideControls('b', 'rangeB', 'numB');
+      bindSideControls('c', 'rangeC', 'numC');
+      syncInputsFromSimState();
+      updateSimulatorView();
+      renderInspectorCase();
+      renderSummaryTable();
+      updateGlobalProgress();
+    };
+  </script>
+<script>
+(function(){var inHub=false;try{inHub=window.parent&&window.parent!==window}catch(e){}
+if(inHub)document.documentElement.classList.add('in-hub');
+document.querySelectorAll('[data-go]').forEach(function(a){a.addEventListener('click',function(e){if(inHub){e.preventDefault();parent.postMessage({numa:true,type:'goto',target:a.dataset.go},'*')}})});
+if(inHub)parent.postMessage({numa:true,type:'opened',target:'unit-4'},'*');})();
+</script>
+</body>
+</html>

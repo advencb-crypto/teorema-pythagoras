@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NŪMA — Unit 1: Eksplorasi Persegi & Sisi Segitiga Siku-Siku</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .glass-panel {
+      background: rgba(30, 41, 59, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    /* Styling Slider Sentuh yang Nyaman di HP & Desktop */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.15);
+    }
+    #sliderA::-webkit-slider-thumb { background: #f43f5e; }
+    #sliderB::-webkit-slider-thumb { background: #06b6d4; }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+    #sliderA::-moz-range-thumb { background: #f43f5e; }
+    #sliderB::-moz-range-thumb { background: #06b6d4; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.96); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+<style>
+.numa-strip{display:flex;justify-content:space-between;gap:12px;padding:8px 16px;background:#020617;border-bottom:1px solid #1e293b;font:600 12px/1.2 Inter,system-ui,sans-serif}
+.numa-strip a{color:#a5b4fc;text-decoration:none}.numa-strip a:hover{color:#fff}
+.numa-foot{max-width:72rem;margin:8px auto 28px;padding:16px 18px;width:calc(100% - 32px);border:1px dashed #334155;border-radius:14px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;font:600 13px Inter,system-ui,sans-serif;color:#cbd5e1}
+.numa-foot a{padding:9px 14px;border-radius:10px;background:#4f46e5;color:#fff;text-decoration:none;font-weight:700}
+.numa-foot a.sec{background:#1e293b;border:1px solid #334155}
+.in-hub .numa-strip{display:none}
+@media print{.numa-strip,.numa-foot{display:none!important}}
+</style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+<div class="numa-strip"><a data-go="tahap-0" href="tahap-0.html">← Cek Kesiapan</a><a data-go="unit-2" href="unit-2.html">Pembuktian Visual →</a></div>
+
+  <!-- ==================== HEADER WAJIB ==================== -->
+  <header class="sticky top-0 z-30 bg-[#0f172a]/95 backdrop-blur-md border-b border-slate-800 shadow-lg">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 sm:px-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-indigo-400 font-bold text-sm">
+              📐
+            </span>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+              NŪMA <span class="font-medium text-indigo-400">(Numen Number - Geometry)</span>
+            </h1>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5 font-medium">
+            Unit 1 — Eksplorasi Persegi & Sisi Segitiga Siku-Siku
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 border-slate-800 pt-2 sm:pt-0">
+          <span class="text-xs text-slate-400">oleh <strong class="text-slate-200 font-semibold">Lusia Adven Ningrum</strong></span>
+          <span id="cpaPhaseBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+            Tahap 1: Concrete
+          </span>
+        </div>
+      </div>
+
+      <!-- Progress Bar Atas -->
+      <div class="mt-3">
+        <div class="flex justify-between text-[11px] font-medium text-slate-400 mb-1">
+          <span id="progressStatusText">Eksplorasi & Catat 4 Percobaan Ukuran Segitiga</span>
+          <span id="progressPercentText">0%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div id="topProgressBar" class="h-full bg-gradient-to-r from-rose-500 via-indigo-500 to-amber-400 transition-all duration-500 rounded-full" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== KONTEN UTAMA ==================== -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:px-6 sm:py-8 space-y-8">
+
+    <!-- ==================== TAHAP 1: CONCRETE (KANVAS DINAMIS & TABEL) ==================== -->
+    <section id="section-concrete" class="glass-panel rounded-2xl p-5 sm:p-7 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-700/70">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-400">
+            🧱 Tahap 1 • Concrete (Manipulasi Visual & Pengamatan)
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">
+            Lab Persegi pada Tiga Sisi Segitiga Siku-Siku
+          </h2>
+        </div>
+        <span id="recordCountBadge" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono font-semibold text-indigo-300">
+          Tercatat: 0 / 4 percobaan berbeda
+        </span>
+      </div>
+
+      <!-- Panduan Instruksi Singkat -->
+      <div class="mt-4 bg-indigo-500/10 border border-indigo-500/25 rounded-xl p-3.5 sm:p-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <strong class="text-indigo-300">Instruksi Eksplorasi:</strong> Ubah panjang sisi tegak (<strong class="text-rose-400">a</strong>) dan sisi alas (<strong class="text-cyan-400">b</strong>) menggunakan penggeser atau tombol cepat di bawah. Hitung petak satuan di dalam ketiga persegi, lalu tekan <strong class="text-white">"Catat ke Tabel"</strong> minimal untuk <strong class="text-amber-300">4 ukuran berbeda</strong> agar tahap berikutnya terbuka!
+      </div>
+
+      <!-- Grid Kanvas SVG + Kontrol -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-5 items-start">
+
+        <!-- Kanvas SVG Eksplorasi Persegi Dinamis -->
+        <div class="lg:col-span-7 bg-slate-900/95 border border-slate-700/80 rounded-2xl p-3 sm:p-4 flex flex-col items-center">
+          <div class="w-full flex flex-wrap items-center justify-between gap-2 mb-2 px-1 text-[11px] font-mono text-slate-400">
+            <span>VIEWPORT AUTO-FIT // SKALA PRESISI</span>
+            <span id="canvasDimensionTag" class="text-slate-200 font-semibold">a = 3, b = 4, c = 5.00</span>
+          </div>
+
+          <svg id="exploreSvg" viewBox="0 0 500 500" class="w-full max-w-[460px] h-auto select-none">
+            <!-- Diisi dinamis oleh JS -->
+          </svg>
+
+          <!-- Legenda Warna -->
+          <div class="w-full grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-800 text-center text-xs">
+            <div class="bg-rose-500/10 border border-rose-500/30 rounded-lg py-1.5 px-2">
+              <div class="text-rose-300 font-semibold">Persegi A (a²)</div>
+              <div id="legendAreaA" class="font-mono font-bold text-white text-sm mt-0.5">9 satuan²</div>
+            </div>
+            <div class="bg-cyan-500/10 border border-cyan-500/30 rounded-lg py-1.5 px-2">
+              <div class="text-cyan-300 font-semibold">Persegi B (b²)</div>
+              <div id="legendAreaB" class="font-mono font-bold text-white text-sm mt-0.5">16 satuan²</div>
+            </div>
+            <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg py-1.5 px-2">
+              <div class="text-amber-300 font-semibold">Persegi C (c²)</div>
+              <div id="legendAreaC" class="font-mono font-bold text-white text-sm mt-0.5">25 satuan²</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel Kontrol Slider & Preset -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-4 sm:p-5 space-y-5">
+            <!-- Slider Sisi a -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <label for="sliderA" class="text-sm font-semibold text-rose-300">
+                  Sisi Tegak (<span class="font-mono">a</span>)
+                </label>
+                <span id="valALabel" class="px-2.5 py-0.5 rounded-md bg-rose-500/20 border border-rose-500/40 font-mono text-sm font-bold text-rose-200">
+                  3 satuan
+                </span>
+              </div>
+              <input id="sliderA" type="range" min="3" max="8" step="1" value="3" class="w-full">
+              <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+                <span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span>
+              </div>
+            </div>
+
+            <!-- Slider Sisi b -->
+            <div>
+              <div class="flex justify-between items-center mb-2">
+                <label for="sliderB" class="text-sm font-semibold text-cyan-300">
+                  Sisi Alas (<span class="font-mono">b</span>)
+                </label>
+                <span id="valBLabel" class="px-2.5 py-0.5 rounded-md bg-cyan-500/20 border border-cyan-500/40 font-mono text-sm font-bold text-cyan-200">
+                  4 satuan
+                </span>
+              </div>
+              <input id="sliderB" type="range" min="4" max="10" step="1" value="4" class="w-full">
+              <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+                <span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+              </div>
+            </div>
+
+            <!-- Info Sisi Miring c Otomatis -->
+            <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 flex items-center justify-between">
+              <div>
+                <div class="text-xs text-slate-400">Panjang Sisi Miring (<span class="font-mono text-amber-300">c</span>):</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Sisi terpanjang di hadapan sudut 90°</div>
+              </div>
+              <div id="valCLabel" class="font-mono text-base sm:text-lg font-extrabold text-amber-300">
+                5 satuan
+              </div>
+            </div>
+
+            <!-- Preset Ukuran Cepat -->
+            <div>
+              <div class="text-xs font-semibold text-slate-400 mb-2">Preset Ukuran Populer:</div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2">
+                <button type="button" onclick="applyPreset(3, 4)" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-mono font-semibold text-slate-200 transition cursor-pointer">
+                  a=3, b=4 (Tripel)
+                </button>
+                <button type="button" onclick="applyPreset(6, 8)" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-mono font-semibold text-slate-200 transition cursor-pointer">
+                  a=6, b=8 (Tripel)
+                </button>
+                <button type="button" onclick="applyPreset(5, 10)" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-mono font-semibold text-slate-200 transition cursor-pointer">
+                  a=5, b=10 (Bebas)
+                </button>
+                <button type="button" onclick="applyPreset(4, 7)" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-mono font-semibold text-slate-200 transition cursor-pointer">
+                  a=4, b=7 (Bebas)
+                </button>
+              </div>
+            </div>
+
+            <!-- Tombol Catat ke Tabel -->
+            <button type="button" id="recordBtn" onclick="recordCurrentExperiment()"
+              class="w-full py-3.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+              <span>📋 Catat ke Tabel Pengamatan</span>
+            </button>
+
+            <!-- Pesan Status Pencatatan (Duplikasi / Berhasil) -->
+            <div id="recordToast" class="hidden rounded-xl p-3 text-xs font-medium border animate-pop"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Pencatat Pengamatan Otomatis -->
+      <div class="mt-6 bg-slate-900/80 border border-slate-700/80 rounded-2xl overflow-hidden">
+        <div class="px-4 py-3 bg-slate-800/80 border-b border-slate-700 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-white">Tabel Data Hasil Pengamatan</h3>
+          <span class="text-xs text-slate-400">Bandingkan kolom <strong class="text-indigo-300">Luas A + Luas B</strong> dengan <strong class="text-amber-300">Luas C</strong></span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-900 text-slate-400 border-b border-slate-700/80 font-mono text-[11px] sm:text-xs">
+                <th class="py-3 px-3 sm:px-4">No</th>
+                <th class="py-3 px-3 sm:px-4 text-rose-300">a</th>
+                <th class="py-3 px-3 sm:px-4 text-cyan-300">b</th>
+                <th class="py-3 px-3 sm:px-4 text-rose-300">Luas A (a²)</th>
+                <th class="py-3 px-3 sm:px-4 text-cyan-300">Luas B (b²)</th>
+                <th class="py-3 px-3 sm:px-4 text-indigo-300">Luas A + Luas B</th>
+                <th class="py-3 px-3 sm:px-4 text-amber-300">Luas C (c²)</th>
+              </tr>
+            </thead>
+            <tbody id="experimentTableBody" class="divide-y divide-slate-800 font-mono">
+              <tr id="emptyTableRow">
+                <td colspan="7" class="py-6 px-4 text-center font-sans text-slate-400 text-xs sm:text-sm">
+                  Belum ada data tercatat. Atur ukuran <span class="font-mono text-rose-300">a</span> dan <span class="font-mono text-cyan-300">b</span> di atas, lalu klik <strong>"Catat ke Tabel Pengamatan"</strong>.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAHAP 2: PICTORIAL (GUIDED DISCOVERY) ==================== -->
+    <section id="section-pictorial" class="glass-panel rounded-2xl p-5 sm:p-7 shadow-xl relative transition-all">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-700/70">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-400">
+            🔍 Tahap 2 • Pictorial (Penemuan Terbimbing / Guided Discovery)
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">
+            Menyimpulkan Pola dari Data Pengamatanmu
+          </h2>
+        </div>
+        <span id="discoveryStatusBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700">
+          🔒 Terkunci (Butuh 4 Percobaan)
+        </span>
+      </div>
+
+      <!-- Overlay Kunci jika belum mencatat 4 percobaan -->
+      <div id="discoveryLockNotice" class="mt-5 bg-slate-900/90 border border-slate-700/90 rounded-2xl p-6 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 flex items-center justify-center text-xl mx-auto mb-3">
+          🔒
+        </div>
+        <h3 class="text-base sm:text-lg font-bold text-white">Tahap Penemuan Terbimbing Masih Terkunci</h3>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto mt-1.5 leading-relaxed">
+          Catat minimal <strong class="text-indigo-300">4 percobaan ukuran berbeda</strong> pada Tabel Pengamatan di Tahap 1 untuk membuka 3 pertanyaan penemuan konsep secara otomatis.
+        </p>
+        <div class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 text-xs font-mono text-slate-300">
+          <span>Progres saat ini:</span>
+          <strong id="lockProgressMini" class="text-amber-300">0 / 4 percobaan</strong>
+        </div>
+      </div>
+
+      <!-- Konten 3 Pertanyaan Reflektif (Muncul setelah 4 percobaan tercatat) -->
+      <div id="discoveryQuestionsContainer" class="hidden mt-5 space-y-5 animate-pop">
+        <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3.5 text-xs sm:text-sm text-emerald-200">
+          <strong>🔓 Terbuka!</strong> Amati kembali keempat baris data di tabel pengamatanmu di atas untuk menjawab tiga pertanyaan penemuan berikut:
+        </div>
+
+        <!-- Pertanyaan 1 -->
+        <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-4 sm:p-5" id="discCard1">
+          <div class="text-xs font-bold text-indigo-400 uppercase mb-1">Pertanyaan Penemuan 1</div>
+          <p class="text-sm sm:text-base font-semibold text-white">
+            Dari seluruh percobaan segitiga siku-siku yang kamu amati, bagaimana panjang sisi miring (<span class="font-mono text-amber-300">c</span>) dibandingkan dengan sisi tegak (<span class="font-mono text-rose-300">a</span>) dan sisi alas (<span class="font-mono text-cyan-300">b</span>)?
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-3.5" id="discOpts1"></div>
+          <div id="discFeedback1" class="hidden mt-3 rounded-lg p-3 text-xs sm:text-sm border animate-pop"></div>
+        </div>
+
+        <!-- Pertanyaan 2 -->
+        <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-4 sm:p-5" id="discCard2">
+          <div class="text-xs font-bold text-indigo-400 uppercase mb-1">Pertanyaan Penemuan 2</div>
+          <p class="text-sm sm:text-base font-semibold text-white">
+            Perhatikan kolom <span class="font-mono text-indigo-300">Luas A + Luas B</span> dan kolom <span class="font-mono text-amber-300">Luas C</span> pada setiap baris tabelmu. Hubungan apa yang selalu terjadi?
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-3.5" id="discOpts2"></div>
+          <div id="discFeedback2" class="hidden mt-3 rounded-lg p-3 text-xs sm:text-sm border animate-pop"></div>
+        </div>
+
+        <!-- Pertanyaan 3 -->
+        <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-4 sm:p-5" id="discCard3">
+          <div class="text-xs font-bold text-indigo-400 uppercase mb-1">Pertanyaan Penemuan 3 (Generalisasi Konsep)</div>
+          <p class="text-sm sm:text-base font-semibold text-white">
+            Berdasarkan kedua temuan di atas, pernyataan mana yang paling tepat merangkum hubungan luas persegi pada segitiga siku-siku?
+          </p>
+          <div class="grid grid-cols-1 gap-2.5 mt-3.5" id="discOpts3"></div>
+          <div id="discFeedback3" class="hidden mt-3 rounded-lg p-3 text-xs sm:text-sm border animate-pop"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAHAP 3: ABSTRACT (KUIS CEK PEMAHAMAN 4 SOAL VISUAL) ==================== -->
+    <section id="section-abstract" class="glass-panel rounded-2xl p-5 sm:p-7 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-700/70">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-400">
+            🧠 Tahap 3 • Abstract (Penerapan & Kuis Visual)
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">
+            Cek Pemahaman: Menentukan Luas Persegi yang Hilang
+          </h2>
+        </div>
+        <span id="quizProgressBadge" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono font-semibold text-amber-300">
+          Selesai: 0 / 4 Soal
+        </span>
+      </div>
+
+      <div class="mt-4 bg-amber-500/10 border border-amber-500/25 rounded-xl p-3.5 sm:p-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <strong class="text-amber-300">Tantangan Visual:</strong> Perhatikan posisi simbol sudut siku-siku <strong class="text-white">90°</strong> pada setiap gambar! Ingat: persegi terbesar menempel pada sisi miring (di hadapan sudut 90°), sedangkan persegi pada sisi siku-siku dicari dengan mengurangkan luas persegi terbesar dengan luas persegi siku-siku lainnya.
+      </div>
+
+      <!-- Grid 4 Kartu Soal Visual -->
+      <div id="visualQuizGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5 mt-6">
+        <!-- Diisi via JS -->
+      </div>
+    </section>
+
+    <!-- ==================== RINGKASAN PENYELESAIAN UNIT 1 ==================== -->
+    <section id="section-summary" class="glass-panel rounded-2xl p-6 sm:p-8 shadow-xl border-indigo-500/30">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="text-center md:text-left space-y-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
+            📊 Ringkasan Capaian Unit 1
+          </span>
+          <h2 class="text-2xl font-extrabold text-white">
+            Rangkuman Eksplorasi & Pemahamanmu
+          </h2>
+          <p id="summaryMessageText" class="text-xs sm:text-sm text-slate-300 max-w-xl leading-relaxed">
+            Selesaikan pencatatan tabel pengamatan, 3 pertanyaan penemuan terbimbing, dan 4 soal visual di atas untuk melihat evaluasi lengkapmu di Unit 1.
+          </p>
+
+          <!-- Indikator 3 Komponen -->
+          <div class="flex flex-wrap justify-center md:justify-start gap-2.5 pt-2">
+            <span id="sumBadgeExp" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-slate-300">
+              Tabel: 0/4
+            </span>
+            <span id="sumBadgeDisc" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-slate-300">
+              Penemuan: 0/3
+            </span>
+            <span id="sumBadgeQuiz" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-slate-300">
+              Kuis Visual: 0/4
+            </span>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center gap-3 shrink-0">
+          <div class="w-28 h-28 rounded-full bg-slate-900 border-4 border-indigo-500 flex flex-col items-center justify-center shadow-lg shadow-indigo-500/20">
+            <span id="summaryScorePercent" class="text-2xl font-extrabold font-mono text-white">0%</span>
+            <span class="text-[11px] text-slate-400">Capaian</span>
+          </div>
+          <button type="button" onclick="resetUnit1()"
+            class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-semibold text-white transition cursor-pointer">
+            ↻ Reset Eksplorasi Unit 1
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+<div class="numa-foot"><a class="sec" data-go="tahap-0" href="tahap-0.html">← Cek Kesiapan</a><span>Sudah selesai di sini? Lanjutkan ke tahap berikutnya.</span><a data-go="unit-2" href="unit-2.html">Lanjut: Pembuktian Visual →</a></div>
+
+  <!-- ==================== FOOTER WAJIB ==================== -->
+  <footer class="border-t border-slate-800 bg-[#0f172a] py-4 px-4 sm:px-6 text-center">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1.5 text-xs text-slate-400">
+      <div>
+        <strong class="text-slate-200">NŪMA (Numen Number - Geometry)</strong> • <span class="text-slate-300">oleh Lusia Adven Ningrum</span>
+      </div>
+      <div>
+        Unit 1 — Eksplorasi Persegi & Sisi Segitiga Siku-Siku
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== LOGIKA JAVASCRIPT INTERAKTIF ==================== -->
+  <script>
+    // =========================================================================
+    // STATE APLIKASI UNIT 1
+    // =========================================================================
+    const state = {
+      a: 3,
+      b: 4,
+      experiments: [], // Menyimpan objek { a, b, areaA, areaB, sumAB, areaC }
+      discoveryUnlocked: false,
+      discoveryAnswered: [false, false, false],
+      discoveryCorrect: [false, false, false],
+      quizAnswered: [false, false, false, false],
+      quizCorrect: [false, false, false, false]
+    };
+
+    // =========================================================================
+    // 1. KANVAS EKSPLORASI PERSEGI DINAMIS (AUTO-FIT VIEWBOX & GRID ROTASI)
+    // =========================================================================
+    function renderExploreCanvas() {
+      const a = state.a;
+      const b = state.b;
+      const areaA = a * a;
+      const areaB = b * b;
+      const areaC = areaA + areaB;
+      const c = Math.sqrt(areaC);
+
+      // Update label teks nilai sisi & luas
+      document.getElementById('valALabel').textContent = `${a} satuan`;
+      document.getElementById('valBLabel').textContent = `${b} satuan`;
+      const cFormatted = Number.isInteger(c) ? c.toString() : c.toFixed(2);
+      document.getElementById('valCLabel').textContent = `${cFormatted} satuan`;
+      document.getElementById('canvasDimensionTag').textContent = `a = ${a}, b = ${b}, c = ${cFormatted}`;
+
+      document.getElementById('legendAreaA').textContent = `${areaA} satuan²`;
+      document.getElementById('legendAreaB').textContent = `${areaB} satuan²`;
+      document.getElementById('legendAreaC').textContent = `${areaC} satuan²`;
+
+      const svg = document.getElementById('exploreSvg');
+      svg.innerHTML = '';
+      const svgNS = 'http://www.w3.org/2000/svg';
+
+      // Geometri dalam sistem koordinat matematis (Y positif ke atas, lalu dibalik saat render SVG)
+      // Segitiga siku-siku standar:
+      // P_right = (0, 0) [sudut 90°]
+      // P_top   = (0, a) [sisi tegak a di kiri]
+      // P_rightEnd = (b, 0) [sisi alas b di bawah]
+      const P0 = { x: 0, y: 0 };
+      const P1 = { x: 0, y: a };
+      const P2 = { x: b, y: 0 };
+
+      // Persegi A (menempel di kiri sisi tegak P0-P1): x in [-a, 0], y in [0, a]
+      const sqA = [
+        { x: -a, y: 0 },
+        { x: 0,  y: 0 },
+        { x: 0,  y: a },
+        { x: -a, y: a }
+      ];
+
+      // Persegi B (menempel di bawah sisi alas P0-P2): x in [0, b], y in [-b, 0]
+      const sqB = [
+        { x: 0, y: -b },
+        { x: b, y: -b },
+        { x: b, y: 0 },
+        { x: 0, y: 0 }
+      ];
+
+      // Persegi C (menempel keluar pada sisi miring dari P1(0,a) ke P2(b,0))
+      // Vektor sisi miring V = P2 - P1 = (b, -a).
+      // Vektor normal mengarah keluar (kanan-atas) N = (a, b) karena panjangnya juga sqrt(a^2+b^2) = c!
+      const sqC = [
+        { x: 0,     y: a },         // P1
+        { x: b,     y: 0 },         // P2
+        { x: b + a, y: b },         // P2 + N
+        { x: a,     y: a + b }      // P1 + N
+      ];
+
+      // Hitung bounding box seluruh titik untuk auto-fit viewBox
+      const allPts = [...sqA, ...sqB, ...sqC];
+      const minX = Math.min(...allPts.map(p => p.x));
+      const maxX = Math.max(...allPts.map(p => p.x));
+      const minY = Math.min(...allPts.map(p => p.y));
+      const maxY = Math.max(...allPts.map(p => p.y));
+
+      const pad = 1.3; // margin dalam satuan grid
+      const worldW = (maxX - minX) + pad * 2;
+      const worldH = (maxY - minY) + pad * 2;
+      const worldSize = Math.max(worldW, worldH);
+
+      // Pusatkan di dalam SVG 500x500
+      const scale = 500 / worldSize;
+      const centerX = (minX + maxX) / 2;
+      const centerY = (minY + maxY) / 2;
+
+      const toSvg = (pt) => ({
+        x: 250 + (pt.x - centerX) * scale,
+        y: 250 - (pt.y - centerY) * scale
+      });
+
+      const ptsToAttr = (pts) => pts.map(p => {
+        const sp = toSvg(p);
+        return `${sp.x.toFixed(1)},${sp.y.toFixed(1)}`;
+      }).join(' ');
+
+      // Fungsi pembantu menggambar poligon + garis grid satuan internal
+      function drawSquareWithGrid(corners, sideCount, fillColor, strokeColor, gridColor, labelText, labelSub) {
+        const g = document.createElementNS(svgNS, 'g');
+
+        // Bidang persegi
+        const poly = document.createElementNS(svgNS, 'polygon');
+        poly.setAttribute('points', ptsToAttr(corners));
+        poly.setAttribute('fill', fillColor);
+        poly.setAttribute('stroke', strokeColor);
+        poly.setAttribute('stroke-width', '2.5');
+        poly.setAttribute('stroke-linejoin', 'round');
+        g.appendChild(poly);
+
+        // Gambar garis grid satuan internal untuk Persegi A & B (bilangan bulat)
+        // Untuk Persegi C, gambar garis grid sejajar sisi miring berdasarkan jumlah grid terdekat (round(c)) atau interpolasi
+        const c0 = corners[0], c1 = corners[1], c2 = corners[2], c3 = corners[3];
+
+        if (Number.isInteger(sideCount)) {
+          for (let i = 1; i < sideCount; i++) {
+            const t = i / sideCount;
+            // Garis sejajar sisi c0-c1 (dari c0->c3 ke c1->c2)
+            const pStart1 = { x: c0.x + (c3.x - c0.x) * t, y: c0.y + (c3.y - c0.y) * t };
+            const pEnd1   = { x: c1.x + (c2.x - c1.x) * t, y: c1.y + (c2.y - c1.y) * t };
+            const l1 = document.createElementNS(svgNS, 'line');
+            const sp1 = toSvg(pStart1), ep1 = toSvg(pEnd1);
+            l1.setAttribute('x1', sp1.x); l1.setAttribute('y1', sp1.y);
+            l1.setAttribute('x2', ep1.x); l1.setAttribute('y2', ep1.y);
+            l1.setAttribute('stroke', gridColor);
+            l1.setAttribute('stroke-width', '1');
+            g.appendChild(l1);
+
+            // Garis sejajar sisi c0-c3 (dari c0->c1 ke c3->c2)
+            const pStart2 = { x: c0.x + (c1.x - c0.x) * t, y: c0.y + (c1.y - c0.y) * t };
+            const pEnd2   = { x: c3.x + (c2.x - c3.x) * t, y: c3.y + (c2.y - c3.y) * t };
+            const l2 = document.createElementNS(svgNS, 'line');
+            const sp2 = toSvg(pStart2), ep2 = toSvg(pEnd2);
+            l2.setAttribute('x1', sp2.x); l2.setAttribute('y1', sp2.y);
+            l2.setAttribute('x2', ep2.x); l2.setAttribute('y2', ep2.y);
+            l2.setAttribute('stroke', gridColor);
+            l2.setAttribute('stroke-width', '1');
+            g.appendChild(l2);
+          }
+        } else {
+          // Untuk sisi c non-bulat, gambar grid satuan sepanjang ukuran c (tiap 1 satuan panjang)
+          const steps = Math.floor(sideCount);
+          for (let i = 1; i <= steps; i++) {
+            const t = i / sideCount;
+            if (t >= 0.995) continue;
+            const pStart1 = { x: c0.x + (c3.x - c0.x) * t, y: c0.y + (c3.y - c0.y) * t };
+            const pEnd1   = { x: c1.x + (c2.x - c1.x) * t, y: c1.y + (c2.y - c1.y) * t };
+            const l1 = document.createElementNS(svgNS, 'line');
+            const sp1 = toSvg(pStart1), ep1 = toSvg(pEnd1);
+            l1.setAttribute('x1', sp1.x); l1.setAttribute('y1', sp1.y);
+            l1.setAttribute('x2', ep1.x); l1.setAttribute('y2', ep1.y);
+            l1.setAttribute('stroke', gridColor);
+            l1.setAttribute('stroke-width', '1');
+            l1.setAttribute('stroke-dasharray', '3,2');
+            g.appendChild(l1);
+
+            const pStart2 = { x: c0.x + (c1.x - c0.x) * t, y: c0.y + (c1.y - c0.y) * t };
+            const pEnd2   = { x: c3.x + (c2.x - c3.x) * t, y: c3.y + (c2.y - c3.y) * t };
+            const l2 = document.createElementNS(svgNS, 'line');
+            const sp2 = toSvg(pStart2), ep2 = toSvg(pEnd2);
+            l2.setAttribute('x1', sp2.x); l2.setAttribute('y1', sp2.y);
+            l2.setAttribute('x2', ep2.x); l2.setAttribute('y2', ep2.y);
+            l2.setAttribute('stroke', gridColor);
+            l2.setAttribute('stroke-width', '1');
+            l2.setAttribute('stroke-dasharray', '3,2');
+            g.appendChild(l2);
+          }
+        }
+
+        // Pusat persegi untuk badge label luas
+        const midWorld = {
+          x: (c0.x + c2.x) / 2,
+          y: (c0.y + c2.y) / 2
+        };
+        const midSvg = toSvg(midWorld);
+
+        const bgPill = document.createElementNS(svgNS, 'rect');
+        bgPill.setAttribute('x', midSvg.x - 36);
+        bgPill.setAttribute('y', midSvg.y - 16);
+        bgPill.setAttribute('width', '72');
+        bgPill.setAttribute('height', '32');
+        bgPill.setAttribute('rx', '8');
+        bgPill.setAttribute('fill', 'rgba(15, 23, 42, 0.85)');
+        bgPill.setAttribute('stroke', strokeColor);
+        bgPill.setAttribute('stroke-width', '1.2');
+        g.appendChild(bgPill);
+
+        const tMain = document.createElementNS(svgNS, 'text');
+        tMain.setAttribute('x', midSvg.x);
+        tMain.setAttribute('y', midSvg.y - 2);
+        tMain.setAttribute('text-anchor', 'middle');
+        tMain.setAttribute('fill', '#ffffff');
+        tMain.setAttribute('font-family', 'JetBrains Mono, monospace');
+        tMain.setAttribute('font-size', '11');
+        tMain.setAttribute('font-weight', '700');
+        tMain.textContent = labelText;
+        g.appendChild(tMain);
+
+        const tSub = document.createElementNS(svgNS, 'text');
+        tSub.setAttribute('x', midSvg.x);
+        tSub.setAttribute('y', midSvg.y + 11);
+        tSub.setAttribute('text-anchor', 'middle');
+        tSub.setAttribute('fill', strokeColor);
+        tSub.setAttribute('font-family', 'Inter, sans-serif');
+        tSub.setAttribute('font-size', '9.5');
+        tSub.setAttribute('font-weight', '600');
+        tSub.textContent = labelSub;
+        g.appendChild(tSub);
+
+        svg.appendChild(g);
+      }
+
+      // Gambar ketiga persegi
+      drawSquareWithGrid(sqA, a, 'rgba(244, 63, 94, 0.22)', '#fb7185', 'rgba(251, 113, 133, 0.35)', `Luas=${areaA}`, `a²=${a}²`);
+      drawSquareWithGrid(sqB, b, 'rgba(6, 182, 212, 0.22)', '#22d3ee', 'rgba(34, 211, 238, 0.35)', `Luas=${areaB}`, `b²=${b}²`);
+      drawSquareWithGrid(sqC, c, 'rgba(245, 158, 11, 0.22)', '#fbbf24', 'rgba(251, 191, 36, 0.35)', `Luas=${areaC}`, `c²=${areaC}`);
+
+      // Gambar Segitiga Siku-Siku Utama di tengah
+      const triPoly = document.createElementNS(svgNS, 'polygon');
+      triPoly.setAttribute('points', ptsToAttr([P0, P1, P2]));
+      triPoly.setAttribute('fill', 'rgba(99, 102, 241, 0.35)');
+      triPoly.setAttribute('stroke', '#ffffff');
+      triPoly.setAttribute('stroke-width', '3');
+      triPoly.setAttribute('stroke-linejoin', 'round');
+      svg.appendChild(triPoly);
+
+      // Simbol kotak sudut siku-siku 90° di P0 (0,0)
+      const boxWorld = 0.55;
+      const b1 = toSvg({ x: 0, y: boxWorld });
+      const b2 = toSvg({ x: boxWorld, y: boxWorld });
+      const b3 = toSvg({ x: boxWorld, y: 0 });
+      const rightBox = document.createElementNS(svgNS, 'polyline');
+      rightBox.setAttribute('points', `${b1.x},${b1.y} ${b2.x},${b2.y} ${b3.x},${b3.y}`);
+      rightBox.setAttribute('fill', 'none');
+      rightBox.setAttribute('stroke', '#34d399');
+      rightBox.setAttribute('stroke-width', '2.5');
+      svg.appendChild(rightBox);
+
+      // Label sisi a, b, c di dalam segitiga
+      const lblA = toSvg({ x: 0.38, y: a / 2 });
+      const txtA = document.createElementNS(svgNS, 'text');
+      txtA.setAttribute('x', lblA.x);
+      txtA.setAttribute('y', lblA.y + 4);
+      txtA.setAttribute('fill', '#fecdd3');
+      txtA.setAttribute('font-family', 'JetBrains Mono, monospace');
+      txtA.setAttribute('font-size', '12');
+      txtA.setAttribute('font-weight', '800');
+      txtA.textContent = `a=${a}`;
+      svg.appendChild(txtA);
+
+      const lblB = toSvg({ x: b / 2, y: 0.38 });
+      const txtB = document.createElementNS(svgNS, 'text');
+      txtB.setAttribute('x', lblB.x);
+      txtB.setAttribute('y', lblB.y);
+      txtB.setAttribute('text-anchor', 'middle');
+      txtB.setAttribute('fill', '#a5f3fc');
+      txtB.setAttribute('font-family', 'JetBrains Mono, monospace');
+      txtB.setAttribute('font-size', '12');
+      txtB.setAttribute('font-weight', '800');
+      txtB.textContent = `b=${b}`;
+      svg.appendChild(txtB);
+
+      const lblC = toSvg({ x: b * 0.44, y: a * 0.46 });
+      const txtC = document.createElementNS(svgNS, 'text');
+      txtC.setAttribute('x', lblC.x);
+      txtC.setAttribute('y', lblC.y);
+      txtC.setAttribute('text-anchor', 'middle');
+      txtC.setAttribute('fill', '#fde68a');
+      txtC.setAttribute('font-family', 'JetBrains Mono, monospace');
+      txtC.setAttribute('font-size', '12');
+      txtC.setAttribute('font-weight', '800');
+      txtC.textContent = `c`;
+      svg.appendChild(txtC);
+    }
+
+    // Event listener untuk slider a dan b
+    document.getElementById('sliderA').addEventListener('input', (e) => {
+      state.a = Number(e.target.value);
+      renderExploreCanvas();
+    });
+
+    document.getElementById('sliderB').addEventListener('input', (e) => {
+      state.b = Number(e.target.value);
+      renderExploreCanvas();
+    });
+
+    function applyPreset(newA, newB) {
+      state.a = newA;
+      state.b = newB;
+      document.getElementById('sliderA').value = newA;
+      document.getElementById('sliderB').value = newB;
+      renderExploreCanvas();
+    }
+
+    // =========================================================================
+    // 2. TABEL PENCATAT PENGAMATAN OTOMATIS
+    // =========================================================================
+    function recordCurrentExperiment() {
+      const { a, b } = state;
+      const toast = document.getElementById('recordToast');
+
+      // Cek apakah kombinasi (a, b) sudah pernah dicatat
+      const exists = state.experiments.some(item => item.a === a && item.b === b);
+      if (exists) {
+        toast.className = 'rounded-xl p-3 text-xs font-medium border border-amber-500/40 bg-amber-500/15 text-amber-200 animate-pop';
+        toast.innerHTML = `⚠️ Ukuran <strong>a = ${a}</strong> dan <strong>b = ${b}</strong> sudah ada di tabel. Geser slider ke ukuran lain untuk variasi data!`;
+        toast.classList.remove('hidden');
+        return;
+      }
+
+      const areaA = a * a;
+      const areaB = b * b;
+      const areaC = areaA + areaB;
+
+      state.experiments.push({
+        a,
+        b,
+        areaA,
+        areaB,
+        sumAB: areaA + areaB,
+        areaC
+      });
+
+      renderExperimentTable();
+
+      const count = state.experiments.length;
+      toast.className = 'rounded-xl p-3 text-xs font-medium border border-emerald-500/40 bg-emerald-500/15 text-emerald-200 animate-pop';
+      if (count < 4) {
+        toast.innerHTML = `✓ Berhasil dicatat! Butuh <strong>${4 - count} percobaan berbeda lagi</strong> untuk membuka Tahap 2 (Penemuan Terbimbing).`;
+      } else if (count === 4) {
+        toast.innerHTML = `🎉 <strong>4 percobaan tercatat!</strong> Tahap 2 (Penemuan Terbimbing) di bawah sekarang sudah terbuka!`;
+      } else {
+        toast.innerHTML = `✓ Data tambahan (a = ${a}, b = ${b}) berhasil dicatat ke tabel.`;
+      }
+      toast.classList.remove('hidden');
+
+      updateProgressAndUnlocks();
+    }
+
+    function renderExperimentTable() {
+      const tbody = document.getElementById('experimentTableBody');
+      tbody.innerHTML = '';
+
+      if (state.experiments.length === 0) {
+        tbody.innerHTML = `
+          <tr id="emptyTableRow">
+            <td colspan="7" class="py-6 px-4 text-center font-sans text-slate-400 text-xs sm:text-sm">
+              Belum ada data tercatat. Atur ukuran <span class="font-mono text-rose-300">a</span> dan <span class="font-mono text-cyan-300">b</span> di atas, lalu klik <strong>"Catat ke Tabel Pengamatan"</strong>.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      state.experiments.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/50 transition animate-pop';
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 sm:px-4 text-slate-400">${idx + 1}</td>
+          <td class="py-2.5 px-3 sm:px-4 text-rose-300 font-bold">${row.a}</td>
+          <td class="py-2.5 px-3 sm:px-4 text-cyan-300 font-bold">${row.b}</td>
+          <td class="py-2.5 px-3 sm:px-4 text-rose-200">${row.areaA}</td>
+          <td class="py-2.5 px-3 sm:px-4 text-cyan-200">${row.areaB}</td>
+          <td class="py-2.5 px-3 sm:px-4 text-indigo-300 font-bold">${row.areaA} + ${row.areaB} = ${row.sumAB}</td>
+          <td class="py-2.5 px-3 sm:px-4 text-amber-300 font-bold">${row.areaC}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // =========================================================================
+    // 3. PERTANYAAN PENEMUAN TERBIMBING (GUIDED DISCOVERY)
+    // =========================================================================
+    const discoveryData = [
+      {
+        id: 1,
+        options: [
+          { text: 'c selalu paling pendek', correct: false },
+          { text: 'c selalu merupakan sisi terpanjang', correct: true },
+          { text: 'c selalu sama dengan a + b', correct: false }
+        ],
+        expCorrect: 'Benar! Karena sudut 90° adalah sudut terbesar dalam segitiga siku-siku, sisi miring c di hadapannya selalu merupakan sisi terpanjang.',
+        expWrong: 'Coba periksa kembali nilai c dibanding a dan b di kanvas. Sisi miring c selalu lebih panjang dari masing-masing sisi siku-sikunya (tetapi lebih pendek dari a + b).'
+      },
+      {
+        id: 2,
+        options: [
+          { text: 'Luas A + Luas B selalu lebih besar', correct: false },
+          { text: 'Luas A + Luas B selalu sama dengan Luas C', correct: true },
+          { text: 'Luas A + Luas B selalu lebih kecil', correct: false }
+        ],
+        expCorrect: 'Tepat sekali! Pada setiap baris percobaan, jumlah petak satuan pada Persegi A dan Persegi B selalu sama persis dengan jumlah petak pada Persegi C.',
+        expWrong: 'Bandingkan dua kolom terakhir di tabelmu: misalnya pada a=3, b=4, Luas A + Luas B = 9 + 16 = 25, dan Luas C = 25. Keduanya selalu sama persis!'
+      },
+      {
+        id: 3,
+        options: [
+          { text: 'Luas persegi pada sisi miring sama dengan jumlah luas persegi pada dua sisi siku-sikunya (c² = a² + b²).', correct: true },
+          { text: 'Panjang sisi miring sama dengan jumlah panjang kedua sisi siku-sikunya (c = a + b).', correct: false },
+          { text: 'Luas persegi pada sisi miring sama dengan selisih luas persegi kedua sisi siku-sikunya (c² = a² - b²).', correct: false }
+        ],
+        expCorrect: 'Luar biasa! Itulah inti Teorema Pythagoras: luas persegi di sisi miring (c²) selalu sama dengan jumlah luas persegi di kedua sisi siku-sikunya (a² + b²).',
+        expWrong: 'Hati-hati, yang dijumlahkan adalah LUAS perseginya (a² + b² = c²), bukan panjang sisinya langsung.'
+      }
+    ];
+
+    function initDiscoveryQuestions() {
+      discoveryData.forEach((item, qIdx) => {
+        const container = document.getElementById(`discOpts${item.id}`);
+        container.innerHTML = '';
+
+        item.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'text-left px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-medium text-slate-200 transition cursor-pointer';
+          btn.textContent = opt.text;
+          btn.onclick = () => handleDiscoveryAnswer(qIdx, btn, opt.correct);
+          container.appendChild(btn);
+        });
+      });
+    }
+
+    function handleDiscoveryAnswer(qIdx, clickedBtn, isCorrect) {
+      const item = discoveryData[qIdx];
+      const container = document.getElementById(`discOpts${item.id}`);
+      const feedbackEl = document.getElementById(`discFeedback${item.id}`);
+
+      // Reset tampilan semua tombol pada pertanyaan ini agar siswa bisa memperbaiki jika salah
+      Array.from(container.children).forEach(btn => {
+        btn.className = 'text-left px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-medium text-slate-200 transition cursor-pointer';
+      });
+
+      state.discoveryAnswered[qIdx] = true;
+
+      if (isCorrect) {
+        state.discoveryCorrect[qIdx] = true;
+        clickedBtn.className = 'text-left px-4 py-3 rounded-xl bg-emerald-600/25 border-2 border-emerald-400 text-xs sm:text-sm font-semibold text-emerald-200 transition';
+        feedbackEl.className = 'mt-3 rounded-lg p-3 text-xs sm:text-sm border border-emerald-500/40 bg-emerald-500/15 text-emerald-200 animate-pop';
+        feedbackEl.innerHTML = `<strong>✓ Kesimpulan Tepat!</strong> ${item.expCorrect}`;
+      } else {
+        state.discoveryCorrect[qIdx] = false;
+        clickedBtn.className = 'text-left px-4 py-3 rounded-xl bg-rose-600/25 border-2 border-rose-400 text-xs sm:text-sm font-semibold text-rose-200 transition';
+        feedbackEl.className = 'mt-3 rounded-lg p-3 text-xs sm:text-sm border border-rose-500/40 bg-rose-500/15 text-rose-200 animate-pop';
+        feedbackEl.innerHTML = `<strong>✕ Belum Tepat.</strong> ${item.expWrong}`;
+      }
+
+      feedbackEl.classList.remove('hidden');
+      updateProgressAndUnlocks();
+    }
+
+    // =========================================================================
+    // 4. KUIS CEK PEMAHAMAN (4 SOAL VISUAL PERSEGI & SEGITIGA)
+    // =========================================================================
+    const visualQuizData = [
+      {
+        id: 1,
+        title: 'Soal 1 • Mencari Luas Persegi Miring',
+        prompt: 'Persegi pada kedua sisi siku-siku memiliki luas <strong>36 cm²</strong> dan <strong>64 cm²</strong>. Berapa luas persegi pada sisi miringnya?',
+        areaLeg1: 36,
+        areaLeg2: 64,
+        areaHyp: 100,
+        target: 'hyp', // 'hyp' | 'leg1' | 'leg2'
+        rotation: 0,
+        explanation: 'Karena yang ditanyakan adalah persegi di hadapan sudut 90° (sisi miring), jumlahkan kedua luas persegi siku-sikunya: 36 + 64 = 100 cm².'
+      },
+      {
+        id: 2,
+        title: 'Soal 2 • Mencari Luas Persegi Miring',
+        prompt: 'Diketahui luas persegi pada dua sisi yang membentuk sudut siku-siku adalah <strong>25 cm²</strong> dan <strong>144 cm²</strong>. Tentukan luas persegi di sisi miring!',
+        areaLeg1: 25,
+        areaLeg2: 144,
+        areaHyp: 169,
+        target: 'hyp',
+        rotation: 20,
+        explanation: 'Luas persegi sisi miring = jumlah luas dua persegi pada kaki sudut 90° = 25 + 144 = 169 cm².'
+      },
+      {
+        id: 3,
+        title: 'Soal 3 • Mencari Luas Persegi Siku-Siku',
+        prompt: 'Perhatikan simbol sudut 90°! Luas persegi pada sisi miring adalah <strong>169 cm²</strong> dan salah satu sisi siku-sikunya <strong>25 cm²</strong>. Berapa luas persegi yang ditanyakan?',
+        areaLeg1: 144,
+        areaLeg2: 25,
+        areaHyp: 169,
+        target: 'leg1',
+        rotation: -35,
+        explanation: 'Persegi terbesar (169 cm²) berada di sisi miring (di seberang sudut 90°). Untuk mencari luas persegi sisi siku-siku: 169 − 25 = 144 cm².'
+      },
+      {
+        id: 4,
+        title: 'Soal 4 • Mencari Luas Persegi Siku-Siku',
+        prompt: 'Segitiga siku-siku diputar miring. Luas persegi di hadapan sudut 90° adalah <strong>225 cm²</strong>, sedangkan persegi pada salah satu kaki siku-siku <strong>81 cm²</strong>. Tentukan luas persegi ketiga!',
+        areaLeg1: 81,
+        areaLeg2: 144,
+        areaHyp: 225,
+        target: 'leg2',
+        rotation: 135,
+        explanation: 'Luas persegi sisi miring adalah 225 cm². Maka luas persegi pada sisi siku-siku lainnya = 225 − 81 = 144 cm².'
+      }
+    ];
+
+    function buildQuizDiagramSVG(q) {
+      // Membuat diagram skematis 3 persegi menempel pada segitiga siku-siku dengan rotasi berbeda
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('viewBox', '0 0 320 260');
+      svg.setAttribute('class', 'w-full max-w-[290px] h-auto mx-auto select-none');
+
+      // Grup berotasi di pusat (160, 135)
+      const g = document.createElementNS(svgNS, 'g');
+      g.setAttribute('transform', `rotate(${q.rotation} 160 135)`);
+
+      // Segitiga proporsional (kaki tegak = 54, kaki alas = 72, miring = 90)
+      // P0 (sudut siku-siku) di (132, 152)
+      const x0 = 132, y0 = 152;
+      const a = 52, b = 68;
+
+      // Persegi Leg1 (kiri, menempel sisi tegak)
+      const r1 = document.createElementNS(svgNS, 'rect');
+      r1.setAttribute('x', x0 - a);
+      r1.setAttribute('y', y0 - a);
+      r1.setAttribute('width', a);
+      r1.setAttribute('height', a);
+      r1.setAttribute('fill', q.target === 'leg1' ? 'rgba(251, 191, 36, 0.25)' : 'rgba(244, 63, 94, 0.22)');
+      r1.setAttribute('stroke', q.target === 'leg1' ? '#fbbf24' : '#fb7185');
+      r1.setAttribute('stroke-width', '2');
+      g.appendChild(r1);
+
+      // Persegi Leg2 (bawah, menempel sisi alas)
+      const r2 = document.createElementNS(svgNS, 'rect');
+      r2.setAttribute('x', x0);
+      r2.setAttribute('y', y0);
+      r2.setAttribute('width', b);
+      r2.setAttribute('height', b);
+      r2.setAttribute('fill', q.target === 'leg2' ? 'rgba(251, 191, 36, 0.25)' : 'rgba(6, 182, 212, 0.22)');
+      r2.setAttribute('stroke', q.target === 'leg2' ? '#fbbf24' : '#22d3ee');
+      r2.setAttribute('stroke-width', '2');
+      g.appendChild(r2);
+
+      // Persegi Hyp (menempel pada sisi miring dari P1(x0, y0-a) ke P2(x0+b, y0))
+      // Dalam koordinat layar (Y ke bawah): V = (b, a), Normal keluar (kanan-atas) = (a, -b)
+      const p1 = { x: x0, y: y0 - a };
+      const p2 = { x: x0 + b, y: y0 };
+      const p3 = { x: p2.x + a, y: p2.y - b };
+      const p4 = { x: p1.x + a, y: p1.y - b };
+
+      const polyHyp = document.createElementNS(svgNS, 'polygon');
+      polyHyp.setAttribute('points', `${p1.x},${p1.y} ${p2.x},${p2.y} ${p3.x},${p3.y} ${p4.x},${p4.y}`);
+      polyHyp.setAttribute('fill', q.target === 'hyp' ? 'rgba(251, 191, 36, 0.28)' : 'rgba(129, 140, 248, 0.24)');
+      polyHyp.setAttribute('stroke', q.target === 'hyp' ? '#fbbf24' : '#818cf8');
+      polyHyp.setAttribute('stroke-width', '2');
+      g.appendChild(polyHyp);
+
+      // Segitiga siku-siku
+      const tri = document.createElementNS(svgNS, 'polygon');
+      tri.setAttribute('points', `${x0},${y0} ${p1.x},${p1.y} ${p2.x},${p2.y}`);
+      tri.setAttribute('fill', 'rgba(15, 23, 42, 0.9)');
+      tri.setAttribute('stroke', '#ffffff');
+      tri.setAttribute('stroke-width', '2');
+      g.appendChild(tri);
+
+      // Simbol kotak 90° di (x0, y0)
+      const sq90 = document.createElementNS(svgNS, 'polyline');
+      sq90.setAttribute('points', `${x0},${y0 - 11} ${x0 + 11},${y0 - 11} ${x0 + 11},${y0}`);
+      sq90.setAttribute('fill', 'none');
+      sq90.setAttribute('stroke', '#34d399');
+      sq90.setAttribute('stroke-width', '2');
+      g.appendChild(sq90);
+
+      // Helper label teks di pusat tiap persegi (dibalik rotasinya agar teks tetap tegak lurus terbaca)
+      function addCenterLabel(cx, cy, textVal, isTarget) {
+        const lblG = document.createElementNS(svgNS, 'g');
+        lblG.setAttribute('transform', `rotate(${-q.rotation} ${cx} ${cy})`);
+
+        const bg = document.createElementNS(svgNS, 'rect');
+        bg.setAttribute('x', cx - 26);
+        bg.setAttribute('y', cy - 11);
+        bg.setAttribute('width', '52');
+        bg.setAttribute('height', '22');
+        bg.setAttribute('rx', '6');
+        bg.setAttribute('fill', isTarget ? '#fbbf24' : 'rgba(15, 23, 42, 0.88)');
+        lblG.appendChild(bg);
+
+        const txt = document.createElementNS(svgNS, 'text');
+        txt.setAttribute('x', cx);
+        txt.setAttribute('y', cy + 4);
+        txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('fill', isTarget ? '#0f172a' : '#f8fafc');
+        txt.setAttribute('font-family', 'JetBrains Mono, monospace');
+        txt.setAttribute('font-size', '10.5');
+        txt.setAttribute('font-weight', '800');
+        txt.textContent = textVal;
+        lblG.appendChild(txt);
+
+        g.appendChild(lblG);
+      }
+
+      addCenterLabel(x0 - a / 2, y0 - a / 2, q.target === 'leg1' ? '? cm²' : `${q.areaLeg1}`, q.target === 'leg1');
+      addCenterLabel(x0 + b / 2, y0 + b / 2, q.target === 'leg2' ? '? cm²' : `${q.areaLeg2}`, q.target === 'leg2');
+      addCenterLabel((p1.x + p3.x) / 2, (p1.y + p3.y) / 2, q.target === 'hyp' ? '? cm²' : `${q.areaHyp}`, q.target === 'hyp');
+
+      svg.appendChild(g);
+      return svg;
+    }
+
+    function renderVisualQuiz() {
+      const grid = document.getElementById('visualQuizGrid');
+      grid.innerHTML = '';
+
+      visualQuizData.forEach((q, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-slate-900/85 border border-slate-700/80 rounded-2xl p-4 sm:p-5 flex flex-col justify-between';
+
+        const topDiv = document.createElement('div');
+        topDiv.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-bold text-indigo-400 uppercase">${q.title}</span>
+            <span id="qBadge${q.id}" class="px-2 py-0.5 rounded text-[11px] font-mono bg-slate-800 text-slate-400">Belum dijawab</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-3">${q.prompt}</p>
+        `;
+
+        const diagramBox = document.createElement('div');
+        diagramBox.className = 'bg-slate-950/70 border border-slate-800 rounded-xl p-2 mb-4';
+        diagramBox.appendChild(buildQuizDiagramSVG(q));
+        topDiv.appendChild(diagramBox);
+
+        const bottomDiv = document.createElement('div');
+        bottomDiv.innerHTML = `
+          <div class="flex items-center gap-2">
+            <div class="relative flex-grow">
+              <input id="qInput${q.id}" type="number" placeholder="Luas (cm²)"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-mono text-sm focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 transition">
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono text-slate-400">cm²</span>
+            </div>
+            <button type="button" id="qBtn${q.id}" onclick="checkVisualQuiz(${idx})"
+              class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white font-semibold text-xs sm:text-sm transition shrink-0 cursor-pointer">
+              Periksa Jawaban
+            </button>
+          </div>
+          <div id="qFeedback${q.id}" class="hidden mt-3 rounded-xl p-3 text-xs leading-relaxed border animate-pop"></div>
+        `;
+
+        card.appendChild(topDiv);
+        card.appendChild(bottomDiv);
+        grid.appendChild(card);
+      });
+    }
+
+    function checkVisualQuiz(idx) {
+      const q = visualQuizData[idx];
+      const inputEl = document.getElementById(`qInput${q.id}`);
+      const feedbackEl = document.getElementById(`qFeedback${q.id}`);
+      const badgeEl = document.getElementById(`qBadge${q.id}`);
+
+      if (inputEl.value.trim() === '') {
+        feedbackEl.className = 'mt-3 rounded-xl p-3 text-xs leading-relaxed border border-amber-500/40 bg-amber-500/15 text-amber-200 animate-pop';
+        feedbackEl.textContent = '⚠️ Masukkan angka jawaban terlebih dahulu.';
+        feedbackEl.classList.remove('hidden');
+        return;
+      }
+
+      const userAns = Number(inputEl.value);
+      const expectedAns = q.target === 'hyp' ? q.areaHyp : (q.target === 'leg1' ? q.areaLeg1 : q.areaLeg2);
+
+      state.quizAnswered[idx] = true;
+
+      if (userAns === expectedAns) {
+        state.quizCorrect[idx] = true;
+        inputEl.disabled = true;
+        const btnEl = document.getElementById(`qBtn${q.id}`);
+        btnEl.disabled = true;
+        btnEl.classList.add('opacity-50', 'pointer-events-none');
+
+        badgeEl.textContent = '✓ Benar';
+        badgeEl.className = 'px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+
+        feedbackEl.className = 'mt-3 rounded-xl p-3 text-xs leading-relaxed border border-emerald-500/40 bg-emerald-500/15 text-emerald-200 animate-pop';
+        feedbackEl.innerHTML = `<strong class="text-emerald-300">✓ Tepat Sekali (${expectedAns} cm²)!</strong> ${q.explanation}`;
+      } else {
+        state.quizCorrect[idx] = false;
+        badgeEl.textContent = '✕ Coba Lagi';
+        badgeEl.className = 'px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30';
+
+        feedbackEl.className = 'mt-3 rounded-xl p-3 text-xs leading-relaxed border border-rose-500/40 bg-rose-500/15 text-rose-200 animate-pop';
+        feedbackEl.innerHTML = `<strong class="text-rose-300">✕ Belum Tepat.</strong> Periksa apakah kotak <span class="font-mono text-amber-300">? cm²</span> berada di hadapan sudut 90° (jumlahkan kedua luas) atau menempel pada sudut 90° (kurangkan luas terbesar dengan luas lainnya).`;
+      }
+
+      feedbackEl.classList.remove('hidden');
+      updateProgressAndUnlocks();
+    }
+
+    // =========================================================================
+    // 5. UPDATE PROGRES GLOBAL, UNLOCK TAHAP 2, DAN RINGKASAN AKHIR
+    // =========================================================================
+    function updateProgressAndUnlocks() {
+      const expCount = state.experiments.length;
+      const cappedExp = Math.min(expCount, 4);
+
+      document.getElementById('recordCountBadge').textContent = `Tercatat: ${expCount} / 4 percobaan berbeda`;
+      document.getElementById('lockProgressMini').textContent = `${cappedExp} / 4 percobaan`;
+
+      // Buka kunci Tahap 2 (Guided Discovery) jika minimal 4 percobaan tercatat
+      if (expCount >= 4 && !state.discoveryUnlocked) {
+        state.discoveryUnlocked = true;
+        document.getElementById('discoveryLockNotice').classList.add('hidden');
+        document.getElementById('discoveryQuestionsContainer').classList.remove('hidden');
+
+        const statusBadge = document.getElementById('discoveryStatusBadge');
+        statusBadge.textContent = '🔓 Terbuka • Siap Dijawab';
+        statusBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      }
+
+      const discCorrectCount = state.discoveryCorrect.filter(Boolean).length;
+      const quizCorrectCount = state.quizCorrect.filter(Boolean).length;
+
+      document.getElementById('quizProgressBadge').textContent = `Selesai: ${quizCorrectCount} / 4 Soal`;
+
+      // Hitung total bobot kemajuan: 4 eksperimen + 3 penemuan + 4 kuis = 11 poin
+      const totalDone = cappedExp + discCorrectCount + quizCorrectCount;
+      const pct = Math.round((totalDone / 11) * 100);
+
+      document.getElementById('topProgressBar').style.width = `${pct}%`;
+      document.getElementById('progressPercentText').textContent = `${pct}%`;
+
+      // Update label fase CPA di header
+      const phaseBadge = document.getElementById('cpaPhaseBadge');
+      const statusText = document.getElementById('progressStatusText');
+
+      if (cappedExp < 4) {
+        phaseBadge.textContent = 'Tahap 1: Concrete';
+        statusText.textContent = `Catat ${4 - cappedExp} percobaan lagi untuk membuka Tahap 2`;
+      } else if (discCorrectCount < 3) {
+        phaseBadge.textContent = 'Tahap 2: Pictorial';
+        statusText.textContent = `Selesaikan ${3 - discCorrectCount} pertanyaan penemuan terbimbing`;
+      } else if (quizCorrectCount < 4) {
+        phaseBadge.textContent = 'Tahap 3: Abstract';
+        statusText.textContent = `Selesaikan ${4 - quizCorrectCount} soal kuis visual untuk menuntaskan Unit 1`;
+      } else {
+        phaseBadge.textContent = '✓ Unit 1 Tuntas';
+        statusText.textContent = 'Selamat! Seluruh tahapan CPA Unit 1 telah dikuasai';
+      }
+
+      // Update bagian Ringkasan Unit 1
+      document.getElementById('sumBadgeExp').textContent = `Tabel: ${cappedExp}/4`;
+      document.getElementById('sumBadgeDisc').textContent = `Penemuan: ${discCorrectCount}/3`;
+      document.getElementById('sumBadgeQuiz').textContent = `Kuis Visual: ${quizCorrectCount}/4`;
+      document.getElementById('summaryScorePercent').textContent = `${pct}%`;
+
+      const sumMsg = document.getElementById('summaryMessageText');
+      if (pct === 100) {
+        sumMsg.innerHTML = `<strong class="text-emerald-300">Luar biasa! Kamu telah menuntaskan seluruh aktivitas Unit 1 (100%).</strong> Kamu sudah memahami bahwa luas persegi pada sisi miring selalu sama dengan jumlah luas persegi pada kedua sisi siku-sikunya. Kamu siap melangkah ke <strong>Unit 2: Pembuktian Visual & Perumusan Teorema Pythagoras</strong>!`;
+      } else if (pct >= 60) {
+        sumMsg.textContent = `Progres yang bagus! Selesaikan sisa pertanyaan yang belum tuntas di atas untuk mencapai penguasaan 100% pada Unit 1.`;
+      } else {
+        sumMsg.textContent = `Selesaikan pencatatan tabel pengamatan, 3 pertanyaan penemuan terbimbing, dan 4 soal visual di atas untuk melihat evaluasi lengkapmu di Unit 1.`;
+      }
+    }
+
+    function resetUnit1() {
+      state.a = 3;
+      state.b = 4;
+      state.experiments = [];
+      state.discoveryUnlocked = false;
+      state.discoveryAnswered = [false, false, false];
+      state.discoveryCorrect = [false, false, false];
+      state.quizAnswered = [false, false, false, false];
+      state.quizCorrect = [false, false, false, false];
+
+      document.getElementById('sliderA').value = 3;
+      document.getElementById('sliderB').value = 4;
+      document.getElementById('recordToast').classList.add('hidden');
+
+      // Kunci kembali Tahap 2
+      document.getElementById('discoveryLockNotice').classList.remove('hidden');
+      document.getElementById('discoveryQuestionsContainer').classList.add('hidden');
+      const statusBadge = document.getElementById('discoveryStatusBadge');
+      statusBadge.textContent = '🔒 Terkunci (Butuh 4 Percobaan)';
+      statusBadge.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700';
+
+      [1, 2, 3].forEach(id => {
+        document.getElementById(`discFeedback${id}`).classList.add('hidden');
+      });
+
+      renderExploreCanvas();
+      renderExperimentTable();
+      initDiscoveryQuestions();
+      renderVisualQuiz();
+      updateProgressAndUnlocks();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Inisialisasi saat halaman siap
+    window.onload = function () {
+      renderExploreCanvas();
+      renderExperimentTable();
+      initDiscoveryQuestions();
+      renderVisualQuiz();
+      updateProgressAndUnlocks();
+    };
+  </script>
+<script>
+(function(){var inHub=false;try{inHub=window.parent&&window.parent!==window}catch(e){}
+if(inHub)document.documentElement.classList.add('in-hub');
+document.querySelectorAll('[data-go]').forEach(function(a){a.addEventListener('click',function(e){if(inHub){e.preventDefault();parent.postMessage({numa:true,type:'goto',target:a.dataset.go},'*')}})});
+if(inHub)parent.postMessage({numa:true,type:'opened',target:'unit-1'},'*');})();
+</script>
+</body>
+</html>

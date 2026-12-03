@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NŪMA — Tahap 0: Cek Kesiapan & Radar Siku-Siku</title>
+  <!-- Memuat Tailwind CSS untuk tata letak responsif & tipografi Inter -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slateDark: '#0f172a',
+            slateCard: '#1e293b',
+            indigoAccent: '#6366f1',
+            emeraldOk: '#10b981',
+            roseWarn: '#f43f5e',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Gaya kustom halus untuk interaksi SVG dan animasi */
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .glass-panel {
+      background: rgba(30, 41, 59, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+
+    /* Efek hover untuk sisi segitiga di Misi 1 */
+    .side-group {
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+    .side-group .visible-line {
+      transition: stroke 0.25s ease, stroke-width 0.25s ease, filter 0.25s ease;
+    }
+    .side-group:hover .visible-line {
+      stroke: #818cf8;
+      stroke-width: 7;
+      filter: drop-shadow(0 0 6px rgba(99, 102, 241, 0.7));
+    }
+    .side-group.disabled {
+      cursor: default;
+      pointer-events: none;
+    }
+
+    /* Animasi pop halus untuk streak & umpan balik */
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Menghilangkan panah spinner default pada input number agar bersih di HP */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+  </style>
+<style>
+.numa-strip{display:flex;justify-content:space-between;gap:12px;padding:8px 16px;background:#020617;border-bottom:1px solid #1e293b;font:600 12px/1.2 Inter,system-ui,sans-serif}
+.numa-strip a{color:#a5b4fc;text-decoration:none}.numa-strip a:hover{color:#fff}
+.numa-foot{max-width:72rem;margin:8px auto 28px;padding:16px 18px;width:calc(100% - 32px);border:1px dashed #334155;border-radius:14px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;font:600 13px Inter,system-ui,sans-serif;color:#cbd5e1}
+.numa-foot a{padding:9px 14px;border-radius:10px;background:#4f46e5;color:#fff;text-decoration:none;font-weight:700}
+.numa-foot a.sec{background:#1e293b;border:1px solid #334155}
+.in-hub .numa-strip{display:none}
+@media print{.numa-strip,.numa-foot{display:none!important}}
+</style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+<div class="numa-strip"><span></span><a data-go="unit-1" href="unit-1.html">Eksplorasi Persegi →</a></div>
+
+  <!-- ==================== HEADER WAJIB ==================== -->
+  <header class="sticky top-0 z-30 bg-[#0f172a]/95 backdrop-blur-md border-b border-slate-800 shadow-lg">
+    <div class="max-w-4xl mx-auto px-4 py-3.5 sm:px-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-indigo-400 font-bold text-sm">
+              📐
+            </span>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+              NŪMA <span class="font-medium text-indigo-400">(Numen Number - Geometry)</span>
+            </h1>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5 font-medium">
+            Tahap 0 — Cek Kesiapan & Radar Siku-Siku <span class="text-slate-400">(Prasyarat Teorema Pythagoras)</span>
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 border-slate-800 pt-2 sm:pt-0">
+          <span class="text-xs text-slate-400">oleh <strong class="text-slate-200 font-semibold">Lusia Adven Ningrum</strong></span>
+          <span id="headerStepBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-800 text-indigo-300 border border-slate-700">
+            Pengantar
+          </span>
+        </div>
+      </div>
+
+      <!-- Progress Bar Dinamis -->
+      <div class="mt-3">
+        <div class="flex justify-between text-[11px] font-medium text-slate-400 mb-1">
+          <span id="progressLabel">Persiapan Belajar Mandiri</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-emerald-400 transition-all duration-500 rounded-full" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== KONTEN UTAMA (WIZARD) ==================== -->
+  <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:px-6 sm:py-8">
+
+    <!-- SCREEN 0: LAYAR MULAI / PENGANTAR -->
+    <section id="screen-intro" class="animate-pop">
+      <div class="glass-panel rounded-2xl p-6 sm:p-8 shadow-xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold mb-4">
+          <span>⚡ Pemanasan Mandiri • ±5–8 Menit</span>
+        </div>
+
+        <h2 class="text-2xl sm:text-3xl font-bold text-white leading-tight">
+          Siap Menjelajahi Teorema Pythagoras?
+        </h2>
+        <p class="text-slate-300 mt-3 text-sm sm:text-base leading-relaxed">
+          Sebelum masuk ke rumus dan pembuktian utama di Unit 1, pastikan ketiga "bekal dasar" kamu sudah tajam. Aktivitas singkat ini membantu otakmu pemanasan tanpa tekanan.
+        </p>
+
+        <!-- Kartu Ringkasan 3 Misi -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-6">
+          <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-4">
+            <div class="w-9 h-9 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold mb-3">
+              01
+            </div>
+            <h3 class="font-semibold text-white text-sm sm:text-base">Radar Hipotenusa</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              Mengenali sudut siku-siku (90°) dan menembak sisi di hadapannya meski segitiganya diputar miring.
+            </p>
+          </div>
+
+          <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-4">
+            <div class="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold mb-3">
+              02
+            </div>
+            <h3 class="font-semibold text-white text-sm sm:text-base">Kilat Kuadrat & Akar</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              Melatih refleks berhitung bilangan kuadrat ($1^2$ sampai $15^2$) dan menarik akar kuadratnya.
+            </p>
+          </div>
+
+          <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-4">
+            <div class="w-9 h-9 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold mb-3">
+              03
+            </div>
+            <h3 class="font-semibold text-white text-sm sm:text-base">Navigator Grid</h3>
+            <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">
+              Membaca perpindahan mendatar ($\Delta x$) dan tegak ($\Delta y$) di antara dua titik pada bidang berpetak.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 pt-5 border-t border-slate-700/70">
+          <p class="text-xs text-slate-400 text-center sm:text-left">
+            Tip: Kerjakan dengan santai dan perhatikan penjelasan di setiap langkah.
+          </p>
+          <button onclick="startMission1()" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] text-white font-semibold text-sm sm:text-base shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2 cursor-pointer">
+            <span>Mulai Misi 1</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 1: MISI 1 - RADAR HIPOTENUSA ==================== -->
+    <section id="screen-m1" class="hidden animate-pop">
+      <div class="glass-panel rounded-2xl p-5 sm:p-7 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-700/70">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Misi 1 dari 3 • Geometri Visual</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">Radar Hipotenusa</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="m1RoundBadge" class="px-3 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono font-semibold text-slate-200">
+              Ronde 1 / 5
+            </span>
+            <span id="m1ScoreBadge" class="px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-xs font-mono font-semibold text-emerald-300">
+              Skor: 0
+            </span>
+          </div>
+        </div>
+
+        <p class="text-slate-300 text-sm sm:text-base mt-4">
+          Segitiga siku-siku di bawah ini diputar ke berbagai arah. <strong class="text-white">Klik atau ketuk langsung garis sisi yang merupakan HIPOTENUSA</strong> (sisi terpanjang tepat di hadapan sudut 90°).
+        </p>
+
+        <!-- Kanvas SVG Segitiga Rotasi -->
+        <div class="mt-5 bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3 sm:p-4 flex flex-col items-center justify-center relative overflow-hidden">
+          <div class="absolute top-3 left-3 text-[11px] font-mono text-slate-500 select-none">
+            RADAR-90° // SENTUH SISI
+          </div>
+          <svg id="m1Svg" viewBox="0 0 420 300" class="w-full max-w-md h-auto select-none touch-manipulation">
+            <!-- Grid latar radar halus -->
+            <defs>
+              <pattern id="radarGrid" width="30" height="30" patternUnits="userSpaceOnUse">
+                <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(148, 163, 184, 0.07)" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect width="420" height="300" fill="url(#radarGrid)" rx="12" />
+            <g id="m1TriangleLayer"></g>
+          </svg>
+        </div>
+
+        <!-- Kotak Umpan Balik Misi 1 -->
+        <div id="m1Feedback" class="hidden mt-4 rounded-xl p-4 border text-sm leading-relaxed animate-pop"></div>
+
+        <!-- Tombol Lanjut Misi 1 -->
+        <div class="mt-5 flex justify-end">
+          <button id="m1NextBtn" onclick="nextM1Round()" class="hidden w-full sm:w-auto px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition cursor-pointer">
+            Ronde Berikutnya →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: MISI 2 - KILAT KUADRAT & AKAR ==================== -->
+    <section id="screen-m2" class="hidden animate-pop">
+      <div class="glass-panel rounded-2xl p-5 sm:p-7 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-700/70">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Misi 2 dari 3 • Aljabar Dasar</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">Kilat Kuadrat & Akar</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="m2StreakBadge" class="px-3 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-xs font-mono font-semibold text-amber-300">
+              🔥 Streak: 0
+            </span>
+            <span id="m2RoundBadge" class="px-3 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono font-semibold text-slate-200">
+              Soal 1 / 8
+            </span>
+          </div>
+        </div>
+
+        <p class="text-slate-300 text-sm sm:text-base mt-4">
+          Pilih jawaban yang paling tepat untuk pasangan bilangan kuadrat atau akar kuadrat berikut:
+        </p>
+
+        <!-- Kartu Soal Misi 2 -->
+        <div class="mt-5 bg-slate-900/90 border border-slate-700/80 rounded-2xl p-6 sm:p-8 text-center">
+          <span id="m2QuestionType" class="inline-block px-3 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300 mb-3">
+            Bilangan Kuadrat
+          </span>
+          <div id="m2QuestionText" class="text-3xl sm:text-5xl font-extrabold font-mono text-white tracking-tight my-2">
+            13² = ?
+          </div>
+        </div>
+
+        <!-- 4 Tombol Opsi Besar -->
+        <div id="m2OptionsGrid" class="grid grid-cols-2 gap-3 sm:gap-4 mt-5">
+          <!-- Diisi via JS -->
+        </div>
+
+        <!-- Kotak Umpan Balik Misi 2 -->
+        <div id="m2Feedback" class="hidden mt-4 rounded-xl p-4 border text-sm leading-relaxed animate-pop"></div>
+
+        <!-- Tombol Lanjut Misi 2 -->
+        <div class="mt-5 flex justify-end">
+          <button id="m2NextBtn" onclick="nextM2Question()" class="hidden w-full sm:w-auto px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition cursor-pointer">
+            Soal Berikutnya →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: MISI 3 - NAVIGATOR GRID ==================== -->
+    <section id="screen-m3" class="hidden animate-pop">
+      <div class="glass-panel rounded-2xl p-5 sm:p-7 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-700/70">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Misi 3 dari 3 • Koordinat Dasar</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">Navigator Grid</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="m3RoundBadge" class="px-3 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono font-semibold text-slate-200">
+              Peta 1 / 3
+            </span>
+            <span id="m3ScoreBadge" class="px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-xs font-mono font-semibold text-emerald-300">
+              Skor: 0
+            </span>
+          </div>
+        </div>
+
+        <p class="text-slate-300 text-sm sm:text-base mt-4">
+          Amati posisi titik <strong class="text-indigo-300">A</strong> dan <strong class="text-emerald-300">B</strong> pada bidang berpetak. Hitung berapa satuan selisih langkah mendatar (<strong class="font-mono text-white">Δx</strong>) dan selisih langkah tegak (<strong class="font-mono text-white">Δy</strong>) di antara keduanya (nilai positif / jarak langkah).
+        </p>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-5 items-center">
+          <!-- Bidang Koordinat SVG -->
+          <div class="lg:col-span-7 bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3 flex justify-center">
+            <svg id="m3Svg" viewBox="0 0 360 360" class="w-full max-w-[360px] h-auto select-none">
+              <!-- Diisi via JS -->
+            </svg>
+          </div>
+
+          <!-- Panel Input Δx dan Δy -->
+          <div class="lg:col-span-5 flex flex-col gap-4">
+            <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-4">
+              <div class="text-xs text-slate-400 uppercase font-semibold tracking-wider mb-2">Koordinat Titik</div>
+              <div class="flex items-center justify-between text-sm font-mono bg-slate-800/80 px-3 py-2 rounded-lg mb-2">
+                <span class="text-indigo-300 font-bold">Titik A</span>
+                <span id="m3CoordA" class="text-white font-bold">(1, 2)</span>
+              </div>
+              <div class="flex items-center justify-between text-sm font-mono bg-slate-800/80 px-3 py-2 rounded-lg">
+                <span class="text-emerald-300 font-bold">Titik B</span>
+                <span id="m3CoordB" class="text-white font-bold">(5, 5)</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/70 border border-slate-700/80 rounded-xl p-4 space-y-3.5">
+              <div>
+                <label for="inputDx" class="block text-xs font-semibold text-slate-300 mb-1.5">
+                  Selisih Langkah Mendatar (<span class="font-mono text-indigo-300">Δx</span>):
+                </label>
+                <input id="inputDx" type="number" min="0" max="20" placeholder="Contoh: 4"
+                  class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-mono text-base focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 transition">
+              </div>
+
+              <div>
+                <label for="inputDy" class="block text-xs font-semibold text-slate-300 mb-1.5">
+                  Selisih Langkah Tegak (<span class="font-mono text-emerald-300">Δy</span>):
+                </label>
+                <input id="inputDy" type="number" min="0" max="20" placeholder="Contoh: 3"
+                  class="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-mono text-base focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 transition">
+              </div>
+
+              <button id="m3CheckBtn" onclick="checkM3Answer()"
+                class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-emerald-600/20 transition cursor-pointer">
+                Periksa Jawaban
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kotak Umpan Balik Misi 3 -->
+        <div id="m3Feedback" class="hidden mt-4 rounded-xl p-4 border text-sm leading-relaxed animate-pop"></div>
+
+        <!-- Tombol Lanjut Misi 3 -->
+        <div class="mt-5 flex justify-end">
+          <button id="m3NextBtn" onclick="nextM3Question()" class="hidden w-full sm:w-auto px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition cursor-pointer">
+            Peta Berikutnya →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 4: RINGKASAN KESIAPAN SISWA ==================== -->
+    <section id="screen-summary" class="hidden animate-pop">
+      <div class="glass-panel rounded-2xl p-6 sm:p-8 shadow-xl">
+        <div class="text-center max-w-xl mx-auto">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold mb-3">
+            ✓ Pemanasan Tahap 0 Selesai
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+            Profil Kesiapan Belajar Kamu
+          </h2>
+          <p class="text-slate-300 text-sm mt-2">
+            Berikut hasil pengecekan prasyarat sebelum kamu masuk ke <strong class="text-indigo-300">Unit 1: Eksplorasi Persegi & Teorema Pythagoras</strong>.
+          </p>
+
+          <!-- Lingkaran Persentase Total -->
+          <div class="mt-6 inline-flex flex-col items-center justify-center w-36 h-36 rounded-full bg-slate-900 border-4 border-indigo-500 shadow-lg shadow-indigo-500/20">
+            <span id="summaryTotalPercent" class="text-3xl sm:text-4xl font-extrabold font-mono text-white">0%</span>
+            <span id="summaryTotalPoints" class="text-xs text-slate-400 font-mono mt-1">0 / 16 Poin</span>
+          </div>
+          <div id="summaryOverallStatus" class="mt-3 text-base font-bold text-emerald-400">
+            Sangat Siap Meluncur!
+          </div>
+        </div>
+
+        <!-- Rincian Skor Tiap Misi -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
+          <!-- Kartu Hasil Misi 1 -->
+          <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-indigo-400 uppercase">Misi 1</span>
+                <span id="sumM1Status" class="px-2 py-0.5 rounded text-[11px] font-semibold">Mantap</span>
+              </div>
+              <h3 class="font-bold text-white text-base mt-1">Radar Hipotenusa</h3>
+              <div id="sumM1Score" class="text-2xl font-extrabold font-mono text-white mt-2">5 / 5</div>
+              <p id="sumM1Advice" class="text-xs text-slate-300 mt-2.5 leading-relaxed"></p>
+            </div>
+            <button onclick="retrySingleMission(1)" class="mt-4 w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition cursor-pointer">
+              ↻ Ulangi Misi 1
+            </button>
+          </div>
+
+          <!-- Kartu Hasil Misi 2 -->
+          <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-emerald-400 uppercase">Misi 2</span>
+                <span id="sumM2Status" class="px-2 py-0.5 rounded text-[11px] font-semibold">Mantap</span>
+              </div>
+              <h3 class="font-bold text-white text-base mt-1">Kilat Kuadrat & Akar</h3>
+              <div id="sumM2Score" class="text-2xl font-extrabold font-mono text-white mt-2">8 / 8</div>
+              <p id="sumM2Advice" class="text-xs text-slate-300 mt-2.5 leading-relaxed"></p>
+            </div>
+            <button onclick="retrySingleMission(2)" class="mt-4 w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition cursor-pointer">
+              ↻ Ulangi Misi 2
+            </button>
+          </div>
+
+          <!-- Kartu Hasil Misi 3 -->
+          <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-amber-400 uppercase">Misi 3</span>
+                <span id="sumM3Status" class="px-2 py-0.5 rounded text-[11px] font-semibold">Mantap</span>
+              </div>
+              <h3 class="font-bold text-white text-base mt-1">Navigator Grid</h3>
+              <div id="sumM3Score" class="text-2xl font-extrabold font-mono text-white mt-2">3 / 3</div>
+              <p id="sumM3Advice" class="text-xs text-slate-300 mt-2.5 leading-relaxed"></p>
+            </div>
+            <button onclick="retrySingleMission(3)" class="mt-4 w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition cursor-pointer">
+              ↻ Ulangi Misi 3
+            </button>
+          </div>
+        </div>
+
+        <!-- Catatan Kunci Sebelum Unit 1 -->
+        <div class="mt-6 bg-indigo-500/10 border border-indigo-500/30 rounded-xl p-4 sm:p-5">
+          <h4 class="text-sm font-bold text-indigo-300 flex items-center gap-2">
+            <span>💡 Bekal Utama untuk Unit 1:</span>
+          </h4>
+          <ul class="text-xs sm:text-sm text-slate-300 mt-2 space-y-1.5 list-disc list-inside">
+            <li>Sisi miring (<strong>hipotenusa</strong>) selalu berada tepat di seberang sudut 90° dan merupakan sisi terpanjang.</li>
+            <li>Kuadrat adalah perkalian berulang dua kali ($n^2 = n \times n$), sedangkan akar kuadrat ($\sqrt{\dots}$) adalah kebalikannya.</li>
+            <li>Jarak mendatar ($\Delta x$) dan jarak tegak ($\Delta y$) pada bidang berpetak selalu membentuk sudut siku-siku 90°.</li>
+          </ul>
+        </div>
+
+        <!-- Aksi Penutup -->
+        <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button onclick="resetAllModules()" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-semibold text-sm transition cursor-pointer">
+            ↻ Ulangi Seluruh Tahap 0
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+<div class="numa-foot"><a class="sec" data-go="beranda" href="index.html">🏠 Beranda</a><span>Sudah selesai di sini? Lanjutkan ke tahap berikutnya.</span><a data-go="unit-1" href="unit-1.html">Lanjut: Eksplorasi Persegi →</a></div>
+
+  <!-- ==================== FOOTER WAJIB ==================== -->
+  <footer class="border-t border-slate-800 bg-[#0f172a] py-4 px-4 sm:px-6 text-center">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1.5 text-xs text-slate-400">
+      <div>
+        <strong class="text-slate-200">NŪMA (Numen Number - Geometry)</strong> • <span class="text-slate-300">oleh Lusia Adven Ningrum</span>
+      </div>
+      <div>
+        Tahap 0 — Cek Kesiapan & Radar Siku-Siku (Prasyarat Teorema Pythagoras)
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== LOGIKA INTERAKTIF JAVASCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // STATE GLOBAL & NAVIGASI WIZARD
+    // =========================================================================
+    const state = {
+      currentScreen: 'intro',
+      singleRetryMode: false, // Jika true, setelah mengulang 1 misi langsung kembali ke ringkasan
+      m1: { score: 0, total: 5, round: 0, answered: false },
+      m2: { score: 0, total: 8, round: 0, streak: 0, answered: false },
+      m3: { score: 0, total: 3, round: 0, answered: false }
+    };
+
+    const screens = ['screen-intro', 'screen-m1', 'screen-m2', 'screen-m3', 'screen-summary'];
+
+    function showScreen(screenId) {
+      screens.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+      const target = document.getElementById(screenId);
+      if (target) {
+        target.classList.remove('hidden');
+        // Restart animasi
+        target.classList.remove('animate-pop');
+        void target.offsetWidth;
+        target.classList.add('animate-pop');
+      }
+      state.currentScreen = screenId;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      updateGlobalProgress();
+    }
+
+    function updateGlobalProgress() {
+      // Total langkah aktif = 5 + 8 + 3 = 16 soal
+      let completedSteps = 0;
+      let badgeText = 'Pengantar';
+      let labelText = 'Persiapan Belajar Mandiri';
+
+      if (state.currentScreen === 'screen-intro') {
+        completedSteps = 0;
+        badgeText = 'Pengantar';
+        labelText = 'Siap Memulai Tahap 0';
+      } else if (state.currentScreen === 'screen-m1') {
+        completedSteps = state.m1.round + (state.m1.answered ? 1 : 0);
+        badgeText = 'Misi 1 / 3';
+        labelText = 'Misi 1: Radar Hipotenusa';
+      } else if (state.currentScreen === 'screen-m2') {
+        completedSteps = 5 + state.m2.round + (state.m2.answered ? 1 : 0);
+        badgeText = 'Misi 2 / 3';
+        labelText = 'Misi 2: Kilat Kuadrat & Akar';
+      } else if (state.currentScreen === 'screen-m3') {
+        completedSteps = 13 + state.m3.round + (state.m3.answered ? 1 : 0);
+        badgeText = 'Misi 3 / 3';
+        labelText = 'Misi 3: Navigator Grid';
+      } else if (state.currentScreen === 'screen-summary') {
+        completedSteps = 16;
+        badgeText = 'Selesai';
+        labelText = 'Ringkasan Kesiapan Belajar';
+      }
+
+      const pct = Math.round((completedSteps / 16) * 100);
+      document.getElementById('progressBar').style.width = pct + '%';
+      document.getElementById('progressPercent').textContent = pct + '%';
+      document.getElementById('headerStepBadge').textContent = badgeText;
+      document.getElementById('progressLabel').textContent = labelText;
+    }
+
+    // =========================================================================
+    // MISI 1: RADAR HIPOTENUSA (5 RONDE ROTASI GEOMETRIS)
+    // =========================================================================
+    // Setiap ronde memiliki panjang kaki (leg1, leg2), sudut rotasi (deg), dan label huruf titik
+    const m1RoundsData = [
+      { leg1: 110, leg2: 145, angle: 28,  labels: ['A', 'B', 'C'] }, // B = sudut siku-siku, AC = hipotenusa
+      { leg1: 95,  leg2: 165, angle: 125, labels: ['P', 'Q', 'R'] }, // Q = sudut siku-siku, PR = hipotenusa
+      { leg1: 130, leg2: 130, angle: -42, labels: ['K', 'L', 'M'] }, // L = sudut siku-siku, KM = hipotenusa
+      { leg1: 155, leg2: 100, angle: 205, labels: ['D', 'E', 'F'] }, // E = sudut siku-siku, DF = hipotenusa
+      { leg1: 105, leg2: 150, angle: -115,labels: ['X', 'Y', 'Z'] }  // Y = sudut siku-siku, XZ = hipotenusa
+    ];
+
+    function startMission1() {
+      state.m1 = { score: 0, total: 5, round: 0, answered: false };
+      showScreen('screen-m1');
+      renderM1Round();
+    }
+
+    function renderM1Round() {
+      const rIdx = state.m1.round;
+      const data = m1RoundsData[rIdx];
+      state.m1.answered = false;
+
+      document.getElementById('m1RoundBadge').textContent = `Ronde ${rIdx + 1} / ${state.m1.total}`;
+      document.getElementById('m1ScoreBadge').textContent = `Skor: ${state.m1.score}`;
+      document.getElementById('m1Feedback').classList.add('hidden');
+      document.getElementById('m1NextBtn').classList.add('hidden');
+      updateGlobalProgress();
+
+      const layer = document.getElementById('m1TriangleLayer');
+      layer.innerHTML = '';
+
+      // Titik awal segitiga siku-siku di ruang lokal (V1 = siku-siku di (0,0), V0 di (0, -leg1), V2 di (leg2, 0))
+      const p0 = { x: 0, y: -data.leg1 };
+      const p1 = { x: 0, y: 0 }; // Titik sudut 90 derajat
+      const p2 = { x: data.leg2, y: 0 };
+
+      // Hitung centroid agar saat diputar tetap berada tepat di tengah kanvas (210, 150)
+      const cx = (p0.x + p1.x + p2.x) / 3;
+      const cy = (p0.y + p1.y + p2.y) / 3;
+      const rad = (data.angle * Math.PI) / 180;
+
+      function transformPt(pt) {
+        const dx = pt.x - cx;
+        const dy = pt.y - cy;
+        const rx = dx * Math.cos(rad) - dy * Math.sin(rad);
+        const ry = dx * Math.sin(rad) + dy * Math.cos(rad);
+        return { x: 210 + rx, y: 150 + ry };
+      }
+
+      const A = transformPt(p0);
+      const B = transformPt(p1); // Sudut siku-siku
+      const C = transformPt(p2);
+
+      // Titik pembentuk kotak simbol sudut siku-siku 90 derajat ukuran 18px
+      const sqSize = 18;
+      const sq1 = transformPt({ x: 0, y: -sqSize });
+      const sq2 = transformPt({ x: sqSize, y: -sqSize });
+      const sq3 = transformPt({ x: sqSize, y: 0 });
+
+      const svgNS = 'http://www.w3.org/2000/svg';
+
+      // Isi bidang segitiga lembut
+      const poly = document.createElementNS(svgNS, 'polygon');
+      poly.setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+      poly.setAttribute('fill', 'rgba(99, 102, 241, 0.12)');
+      layer.appendChild(poly);
+
+      // Simbol kotak sudut siku-siku 90°
+      const rightAngleBox = document.createElementNS(svgNS, 'polyline');
+      rightAngleBox.setAttribute('points', `${sq1.x},${sq1.y} ${sq2.x},${sq2.y} ${sq3.x},${sq3.y}`);
+      rightAngleBox.setAttribute('fill', 'none');
+      rightAngleBox.setAttribute('stroke', '#fbbf24');
+      rightAngleBox.setAttribute('stroke-width', '2.5');
+      rightAngleBox.setAttribute('id', 'm1RightAngleSymbol');
+      layer.appendChild(rightAngleBox);
+
+      // Daftar 3 sisi yang dapat diklik
+      // Sisi 0: A-B (kaki 1), Sisi 1: B-C (kaki 2), Sisi 2: A-C (HIPOTENUSA)
+      const sides = [
+        { id: 'side-leg1', pStart: A, pEnd: B, isHyp: false, name: `${data.labels[0]}${data.labels[1]}` },
+        { id: 'side-leg2', pStart: B, pEnd: C, isHyp: false, name: `${data.labels[1]}${data.labels[2]}` },
+        { id: 'side-hyp',  pStart: A, pEnd: C, isHyp: true,  name: `${data.labels[0]}${data.labels[2]}` }
+      ];
+
+      sides.forEach(s => {
+        const g = document.createElementNS(svgNS, 'g');
+        g.setAttribute('class', 'side-group');
+        g.setAttribute('id', s.id);
+
+        // Garis terlihat
+        const visLine = document.createElementNS(svgNS, 'line');
+        visLine.setAttribute('x1', s.pStart.x);
+        visLine.setAttribute('y1', s.pStart.y);
+        visLine.setAttribute('x2', s.pEnd.x);
+        visLine.setAttribute('y2', s.pEnd.y);
+        visLine.setAttribute('stroke', '#cbd5e1');
+        visLine.setAttribute('stroke-width', '4.5');
+        visLine.setAttribute('stroke-linecap', 'round');
+        visLine.setAttribute('class', 'visible-line');
+
+        // Hit-area transparan lebar (28px) agar sangat mudah diketuk di HP
+        const hitLine = document.createElementNS(svgNS, 'line');
+        hitLine.setAttribute('x1', s.pStart.x);
+        hitLine.setAttribute('y1', s.pStart.y);
+        hitLine.setAttribute('x2', s.pEnd.x);
+        hitLine.setAttribute('y2', s.pEnd.y);
+        hitLine.setAttribute('stroke', 'transparent');
+        hitLine.setAttribute('stroke-width', '28');
+        hitLine.setAttribute('stroke-linecap', 'round');
+
+        g.appendChild(visLine);
+        g.appendChild(hitLine);
+
+        g.addEventListener('click', () => handleM1Selection(s, B, { x: (A.x + C.x) / 2, y: (A.y + C.y) / 2 }, data));
+        layer.appendChild(g);
+      });
+
+      // Titik sudut & Label huruf menjauh dari centroid
+      const vertices = [
+        { pt: A, label: data.labels[0], isRight: false },
+        { pt: B, label: data.labels[1], isRight: true },
+        { pt: C, label: data.labels[2], isRight: false }
+      ];
+
+      vertices.forEach(v => {
+        const circle = document.createElementNS(svgNS, 'circle');
+        circle.setAttribute('cx', v.pt.x);
+        circle.setAttribute('cy', v.pt.y);
+        circle.setAttribute('r', '5');
+        circle.setAttribute('fill', v.isRight ? '#fbbf24' : '#818cf8');
+        layer.appendChild(circle);
+
+        // Vektor menjauh dari pusat segitiga (210, 150) untuk penempatan huruf
+        const vx = v.pt.x - 210;
+        const vy = v.pt.y - 150;
+        const len = Math.hypot(vx, vy) || 1;
+        const lx = v.pt.x + (vx / len) * 20;
+        const ly = v.pt.y + (vy / len) * 20;
+
+        const text = document.createElementNS(svgNS, 'text');
+        text.setAttribute('x', lx);
+        text.setAttribute('y', ly + 5);
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('fill', v.isRight ? '#fcd34d' : '#f8fafc');
+        text.setAttribute('font-family', 'JetBrains Mono, monospace');
+        text.setAttribute('font-size', '15');
+        text.setAttribute('font-weight', '700');
+        text.textContent = v.label;
+        layer.appendChild(text);
+      });
+    }
+
+    function handleM1Selection(selectedSide, rightVertex, hypMidpoint, data) {
+      if (state.m1.answered) return;
+      state.m1.answered = true;
+
+      // Nonaktifkan interaksi klik lebih lanjut
+      document.querySelectorAll('.side-group').forEach(el => el.classList.add('disabled'));
+
+      const hypLine = document.querySelector('#side-hyp .visible-line');
+      const selectedLine = document.querySelector(`#${selectedSide.id} .visible-line`);
+      const feedbackEl = document.getElementById('m1Feedback');
+      const nextBtn = document.getElementById('m1NextBtn');
+      const layer = document.getElementById('m1TriangleLayer');
+      const svgNS = 'http://www.w3.org/2000/svg';
+
+      // Gambar garis panah bantu dari sudut 90° menuju titik tengah hipotenusa
+      const guideArrow = document.createElementNS(svgNS, 'line');
+      guideArrow.setAttribute('x1', rightVertex.x);
+      guideArrow.setAttribute('y1', rightVertex.y);
+      guideArrow.setAttribute('x2', hypMidpoint.x);
+      guideArrow.setAttribute('y2', hypMidpoint.y);
+      guideArrow.setAttribute('stroke', '#10b981');
+      guideArrow.setAttribute('stroke-width', '2.5');
+      guideArrow.setAttribute('stroke-dasharray', '5,4');
+      layer.appendChild(guideArrow);
+
+      const hypName = `${data.labels[0]}${data.labels[2]}`;
+      const rightLabel = data.labels[1];
+
+      if (selectedSide.isHyp) {
+        state.m1.score++;
+        document.getElementById('m1ScoreBadge').textContent = `Skor: ${state.m1.score}`;
+
+        hypLine.setAttribute('stroke', '#10b981');
+        hypLine.setAttribute('stroke-width', '7');
+
+        feedbackEl.className = 'mt-4 rounded-xl p-4 border border-emerald-500/40 bg-emerald-500/15 text-emerald-200 text-sm leading-relaxed animate-pop';
+        feedbackEl.innerHTML = `
+          <div class="font-bold text-emerald-300 mb-1">✓ Tepat Sekali!</div>
+          Sisi <strong class="font-mono text-white">${hypName}</strong> adalah <strong>hipotenusa</strong> karena terletak tepat di hadapan sudut siku-siku 90° di titik <strong class="font-mono text-amber-300">${rightLabel}</strong>.
+        `;
+      } else {
+        selectedLine.setAttribute('stroke', '#f43f5e');
+        selectedLine.setAttribute('stroke-width', '6');
+        hypLine.setAttribute('stroke', '#10b981');
+        hypLine.setAttribute('stroke-width', '7');
+
+        feedbackEl.className = 'mt-4 rounded-xl p-4 border border-rose-500/40 bg-rose-500/15 text-rose-200 text-sm leading-relaxed animate-pop';
+        feedbackEl.innerHTML = `
+          <div class="font-bold text-rose-300 mb-1">✕ Kurang Tepat</div>
+          Sisi <strong class="font-mono text-white">${selectedSide.name}</strong> menempel langsung pada sudut siku-siku <strong class="font-mono text-amber-300">${rightLabel}</strong> (itu adalah sisi siku-siku). Perhatikan garis hijau putus-putus: sisi di hadapan sudut 90° adalah <strong class="font-mono text-emerald-300">${hypName}</strong>.
+        `;
+      }
+
+      updateGlobalProgress();
+
+      const isLast = state.m1.round >= state.m1.total - 1;
+      if (isLast) {
+        nextBtn.textContent = state.singleRetryMode ? 'Kembali ke Ringkasan →' : 'Lanjut ke Misi 2 →';
+      } else {
+        nextBtn.textContent = 'Ronde Berikutnya →';
+      }
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextM1Round() {
+      if (state.m1.round < state.m1.total - 1) {
+        state.m1.round++;
+        renderM1Round();
+      } else {
+        if (state.singleRetryMode) {
+          state.singleRetryMode = false;
+          showSummaryScreen();
+        } else {
+          startMission2();
+        }
+      }
+    }
+
+    // =========================================================================
+    // MISI 2: KILAT KUADRAT & AKAR (8 SOAL PILIHAN CEPAT)
+    // =========================================================================
+    const m2QuestionsBank = [
+      { type: 'Bilangan Kuadrat', q: '9² = ?',    ans: 81,  opts: [18, 72, 81, 99],    exp: '9² artinya 9 × 9 = 81.' },
+      { type: 'Akar Kuadrat',     q: '√144 = ?',  ans: 12,  opts: [11, 12, 14, 72],    exp: '12 × 12 = 144, sehingga √144 = 12.' },
+      { type: 'Bilangan Kuadrat', q: '13² = ?',   ans: 169, opts: [139, 169, 196, 26], exp: '13 × 13 = 169 (sering muncul di tripel 5, 12, 13!).' },
+      { type: 'Akar Kuadrat',     q: '√64 = ?',   ans: 8,   opts: [6, 8, 16, 32],      exp: '8 × 8 = 64, sehingga √64 = 8.' },
+      { type: 'Bilangan Kuadrat', q: '15² = ?',   ans: 225, opts: [125, 215, 225, 30], exp: '15 × 15 = 225.' },
+      { type: 'Akar Kuadrat',     q: '√196 = ?',  ans: 14,  opts: [13, 14, 16, 98],    exp: '14 × 14 = 196, sehingga √196 = 14.' },
+      { type: 'Bilangan Kuadrat', q: '11² = ?',   ans: 121, opts: [22, 111, 121, 131], exp: '11 × 11 = 121.' },
+      { type: 'Akar Kuadrat',     q: '√25 = ?',   ans: 5,   opts: [5, 10, 12.5, 50],   exp: '5 × 5 = 25, sehingga √25 = 5.' }
+    ];
+
+    function startMission2() {
+      state.m2 = { score: 0, total: 8, round: 0, streak: 0, answered: false };
+      showScreen('screen-m2');
+      renderM2Question();
+    }
+
+    function renderM2Question() {
+      const idx = state.m2.round;
+      const item = m2QuestionsBank[idx];
+      state.m2.answered = false;
+
+      document.getElementById('m2RoundBadge').textContent = `Soal ${idx + 1} / ${state.m2.total}`;
+      document.getElementById('m2StreakBadge').textContent = `🔥 Streak: ${state.m2.streak}`;
+      document.getElementById('m2QuestionType').textContent = item.type;
+      document.getElementById('m2QuestionText').textContent = item.q;
+      document.getElementById('m2Feedback').classList.add('hidden');
+      document.getElementById('m2NextBtn').classList.add('hidden');
+      updateGlobalProgress();
+
+      const grid = document.getElementById('m2OptionsGrid');
+      grid.innerHTML = '';
+
+      item.opts.forEach(optVal => {
+        const btn = document.createElement('button');
+        btn.className = 'py-4 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-mono text-xl sm:text-2xl font-bold transition active:scale-[0.98] cursor-pointer';
+        btn.textContent = optVal;
+        btn.onclick = () => handleM2Answer(btn, optVal, item);
+        grid.appendChild(btn);
+      });
+    }
+
+    function handleM2Answer(clickedBtn, chosenVal, item) {
+      if (state.m2.answered) return;
+      state.m2.answered = true;
+
+      const allBtns = document.querySelectorAll('#m2OptionsGrid button');
+      allBtns.forEach(b => {
+        b.disabled = true;
+        b.classList.remove('hover:bg-slate-700', 'cursor-pointer');
+        if (Number(b.textContent) === item.ans) {
+          b.className = 'py-4 px-5 rounded-xl bg-emerald-600/30 border-2 border-emerald-400 text-emerald-200 font-mono text-xl sm:text-2xl font-bold';
+        }
+      });
+
+      const feedbackEl = document.getElementById('m2Feedback');
+      const nextBtn = document.getElementById('m2NextBtn');
+
+      if (chosenVal === item.ans) {
+        state.m2.score++;
+        state.m2.streak++;
+        document.getElementById('m2StreakBadge').textContent = `🔥 Streak: ${state.m2.streak}`;
+
+        feedbackEl.className = 'mt-4 rounded-xl p-4 border border-emerald-500/40 bg-emerald-500/15 text-emerald-200 text-sm leading-relaxed animate-pop';
+        feedbackEl.innerHTML = `<strong class="text-emerald-300">✓ Tepat!</strong> ${item.exp}`;
+      } else {
+        state.m2.streak = 0;
+        document.getElementById('m2StreakBadge').textContent = `🔥 Streak: 0`;
+        clickedBtn.className = 'py-4 px-5 rounded-xl bg-rose-600/30 border-2 border-rose-400 text-rose-200 font-mono text-xl sm:text-2xl font-bold';
+
+        feedbackEl.className = 'mt-4 rounded-xl p-4 border border-rose-500/40 bg-rose-500/15 text-rose-200 text-sm leading-relaxed animate-pop';
+        feedbackEl.innerHTML = `<strong class="text-rose-300">✕ Belum Tepat.</strong> Jawaban yang benar adalah <strong class="font-mono text-white">${item.ans}</strong>. ${item.exp}`;
+      }
+
+      updateGlobalProgress();
+
+      const isLast = state.m2.round >= state.m2.total - 1;
+      if (isLast) {
+        nextBtn.textContent = state.singleRetryMode ? 'Kembali ke Ringkasan →' : 'Lanjut ke Misi 3 →';
+      } else {
+        nextBtn.textContent = 'Soal Berikutnya →';
+      }
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextM2Question() {
+      if (state.m2.round < state.m2.total - 1) {
+        state.m2.round++;
+        renderM2Question();
+      } else {
+        if (state.singleRetryMode) {
+          state.singleRetryMode = false;
+          showSummaryScreen();
+        } else {
+          startMission3();
+        }
+      }
+    }
+
+    // =========================================================================
+    // MISI 3: NAVIGATOR GRID (KOORDINAT & Δx, Δy - 3 SOAL)
+    // =========================================================================
+    const m3QuestionsBank = [
+      // Grid rentang -5 sampai 5
+      { a: { x: -3, y: -2 }, b: { x: 1, y: 1 },  dx: 4, dy: 3 },
+      { a: { x: -4, y: 4 },  b: { x: 2, y: -1 }, dx: 6, dy: 5 },
+      { a: { x: 4,  y: -3 }, b: { x: -1, y: 2 }, dx: 5, dy: 5 }
+    ];
+
+    function startMission3() {
+      state.m3 = { score: 0, total: 3, round: 0, answered: false };
+      showScreen('screen-m3');
+      renderM3Question();
+    }
+
+    function renderM3Question() {
+      const idx = state.m3.round;
+      const item = m3QuestionsBank[idx];
+      state.m3.answered = false;
+
+      document.getElementById('m3RoundBadge').textContent = `Peta ${idx + 1} / ${state.m3.total}`;
+      document.getElementById('m3ScoreBadge').textContent = `Skor: ${state.m3.score}`;
+      document.getElementById('m3CoordA').textContent = `(${item.a.x}, ${item.a.y})`;
+      document.getElementById('m3CoordB').textContent = `(${item.b.x}, ${item.b.y})`;
+
+      const inDx = document.getElementById('inputDx');
+      const inDy = document.getElementById('inputDy');
+      inDx.value = '';
+      inDy.value = '';
+      inDx.disabled = false;
+      inDy.disabled = false;
+
+      const checkBtn = document.getElementById('m3CheckBtn');
+      checkBtn.disabled = false;
+      checkBtn.classList.remove('opacity-50', 'pointer-events-none');
+
+      document.getElementById('m3Feedback').classList.add('hidden');
+      document.getElementById('m3NextBtn').classList.add('hidden');
+      updateGlobalProgress();
+
+      drawM3Grid(item, false);
+    }
+
+    function drawM3Grid(item, showHelperTriangle) {
+      const svg = document.getElementById('m3Svg');
+      svg.innerHTML = '';
+      const svgNS = 'http://www.w3.org/2000/svg';
+
+      // Pemetaan koordinat matematis [-5..5] ke piksel SVG [30..330], langkah 30px per satuan
+      const originX = 180;
+      const originY = 180;
+      const step = 30;
+
+      const toPxX = x => originX + x * step;
+      const toPxY = y => originY - y * step;
+
+      // Gambar garis grid -5 sampai 5
+      for (let i = -5; i <= 5; i++) {
+        const pos = originX + i * step;
+        const isAxis = i === 0;
+
+        // Garis vertikal
+        const vLine = document.createElementNS(svgNS, 'line');
+        vLine.setAttribute('x1', pos);
+        vLine.setAttribute('y1', 30);
+        vLine.setAttribute('x2', pos);
+        vLine.setAttribute('y2', 330);
+        vLine.setAttribute('stroke', isAxis ? '#94a3b8' : 'rgba(148, 163, 184, 0.16)');
+        vLine.setAttribute('stroke-width', isAxis ? '2' : '1');
+        svg.appendChild(vLine);
+
+        // Garis horizontal
+        const hLine = document.createElementNS(svgNS, 'line');
+        hLine.setAttribute('x1', 30);
+        hLine.setAttribute('y1', pos);
+        hLine.setAttribute('x2', 330);
+        hLine.setAttribute('y2', pos);
+        hLine.setAttribute('stroke', isAxis ? '#94a3b8' : 'rgba(148, 163, 184, 0.16)');
+        hLine.setAttribute('stroke-width', isAxis ? '2' : '1');
+        svg.appendChild(hLine);
+
+        // Label angka pada sumbu x dan y
+        if (i !== 0) {
+          const tx = document.createElementNS(svgNS, 'text');
+          tx.setAttribute('x', pos);
+          tx.setAttribute('y', originY + 14);
+          tx.setAttribute('text-anchor', 'middle');
+          tx.setAttribute('fill', '#94a3b8');
+          tx.setAttribute('font-size', '10');
+          tx.setAttribute('font-family', 'JetBrains Mono, monospace');
+          tx.textContent = i;
+          svg.appendChild(tx);
+
+          const ty = document.createElementNS(svgNS, 'text');
+          ty.setAttribute('x', originX - 8);
+          ty.setAttribute('y', originY - i * step + 3);
+          ty.setAttribute('text-anchor', 'end');
+          ty.setAttribute('fill', '#94a3b8');
+          ty.setAttribute('font-size', '10');
+          ty.setAttribute('font-family', 'JetBrains Mono, monospace');
+          ty.textContent = i;
+          svg.appendChild(ty);
+        }
+      }
+
+      // Label Sumbu X dan Y
+      const labelX = document.createElementNS(svgNS, 'text');
+      labelX.setAttribute('x', 340);
+      labelX.setAttribute('y', originY + 4);
+      labelX.setAttribute('fill', '#cbd5e1');
+      labelX.setAttribute('font-size', '12');
+      labelX.setAttribute('font-weight', '700');
+      labelX.textContent = 'x';
+      svg.appendChild(labelX);
+
+      const labelY = document.createElementNS(svgNS, 'text');
+      labelY.setAttribute('x', originX - 4);
+      labelY.setAttribute('y', 20);
+      labelY.setAttribute('fill', '#cbd5e1');
+      labelY.setAttribute('font-size', '12');
+      labelY.setAttribute('font-weight', '700');
+      labelY.textContent = 'y';
+      svg.appendChild(labelY);
+
+      const ax = toPxX(item.a.x);
+      const ay = toPxY(item.a.y);
+      const bx = toPxX(item.b.x);
+      const by = toPxY(item.b.y);
+
+      // Jika sudah diperiksa, tampilkan segitiga siku-siku bantu (Δx dan Δy)
+      if (showHelperTriangle) {
+        // Sudut siku-siku berada di (bx, ay)
+        const dxLine = document.createElementNS(svgNS, 'line');
+        dxLine.setAttribute('x1', ax);
+        dxLine.setAttribute('y1', ay);
+        dxLine.setAttribute('x2', bx);
+        dxLine.setAttribute('y2', ay);
+        dxLine.setAttribute('stroke', '#818cf8');
+        dxLine.setAttribute('stroke-width', '3');
+        dxLine.setAttribute('stroke-dasharray', '6,4');
+        svg.appendChild(dxLine);
+
+        const dyLine = document.createElementNS(svgNS, 'line');
+        dyLine.setAttribute('x1', bx);
+        dyLine.setAttribute('y1', ay);
+        dyLine.setAttribute('x2', bx);
+        dyLine.setAttribute('y2', by);
+        dyLine.setAttribute('stroke', '#34d399');
+        dyLine.setAttribute('stroke-width', '3');
+        dyLine.setAttribute('stroke-dasharray', '6,4');
+        svg.appendChild(dyLine);
+
+        // Garis hubung langsung AB (hipotenusa)
+        const hypLine = document.createElementNS(svgNS, 'line');
+        hypLine.setAttribute('x1', ax);
+        hypLine.setAttribute('y1', ay);
+        hypLine.setAttribute('x2', bx);
+        hypLine.setAttribute('y2', by);
+        hypLine.setAttribute('stroke', 'rgba(251, 191, 36, 0.65)');
+        hypLine.setAttribute('stroke-width', '2');
+        svg.appendChild(hypLine);
+
+        // Label Δx
+        const dxText = document.createElementNS(svgNS, 'text');
+        dxText.setAttribute('x', (ax + bx) / 2);
+        dxText.setAttribute('y', ay + (item.b.y > item.a.y ? 16 : -8));
+        dxText.setAttribute('text-anchor', 'middle');
+        dxText.setAttribute('fill', '#a5b4fc');
+        dxText.setAttribute('font-size', '11');
+        dxText.setAttribute('font-weight', '700');
+        dxText.setAttribute('font-family', 'JetBrains Mono, monospace');
+        dxText.textContent = `Δx=${item.dx}`;
+        svg.appendChild(dxText);
+
+        // Label Δy
+        const dyText = document.createElementNS(svgNS, 'text');
+        dyText.setAttribute('x', bx + (item.b.x > item.a.x ? 8 : -8));
+        dyText.setAttribute('y', (ay + by) / 2 + 4);
+        dyText.setAttribute('text-anchor', item.b.x > item.a.x ? 'start' : 'end');
+        dyText.setAttribute('fill', '#6ee7b7');
+        dyText.setAttribute('font-size', '11');
+        dyText.setAttribute('font-weight', '700');
+        dyText.setAttribute('font-family', 'JetBrains Mono, monospace');
+        dyText.textContent = `Δy=${item.dy}`;
+        svg.appendChild(dyText);
+      }
+
+      // Titik A
+      const circleA = document.createElementNS(svgNS, 'circle');
+      circleA.setAttribute('cx', ax);
+      circleA.setAttribute('cy', ay);
+      circleA.setAttribute('r', '6');
+      circleA.setAttribute('fill', '#6366f1');
+      circleA.setAttribute('stroke', '#ffffff');
+      circleA.setAttribute('stroke-width', '2');
+      svg.appendChild(circleA);
+
+      const textA = document.createElementNS(svgNS, 'text');
+      textA.setAttribute('x', ax);
+      textA.setAttribute('y', ay - 10);
+      textA.setAttribute('text-anchor', 'middle');
+      textA.setAttribute('fill', '#c7d2fe');
+      textA.setAttribute('font-size', '12');
+      textA.setAttribute('font-weight', '800');
+      textA.textContent = `A(${item.a.x},${item.a.y})`;
+      svg.appendChild(textA);
+
+      // Titik B
+      const circleB = document.createElementNS(svgNS, 'circle');
+      circleB.setAttribute('cx', bx);
+      circleB.setAttribute('cy', by);
+      circleB.setAttribute('r', '6');
+      circleB.setAttribute('fill', '#10b981');
+      circleB.setAttribute('stroke', '#ffffff');
+      circleB.setAttribute('stroke-width', '2');
+      svg.appendChild(circleB);
+
+      const textB = document.createElementNS(svgNS, 'text');
+      textB.setAttribute('x', bx);
+      textB.setAttribute('y', by - 10);
+      textB.setAttribute('text-anchor', 'middle');
+      textB.setAttribute('fill', '#a7f3d0');
+      textB.setAttribute('font-size', '12');
+      textB.setAttribute('font-weight', '800');
+      textB.textContent = `B(${item.b.x},${item.b.y})`;
+      svg.appendChild(textB);
+    }
+
+    function checkM3Answer() {
+      if (state.m3.answered) return;
+
+      const inDx = document.getElementById('inputDx');
+      const inDy = document.getElementById('inputDy');
+      const feedbackEl = document.getElementById('m3Feedback');
+
+      if (inDx.value.trim() === '' || inDy.value.trim() === '') {
+        feedbackEl.className = 'mt-4 rounded-xl p-3.5 border border-amber-500/40 bg-amber-500/15 text-amber-200 text-sm animate-pop';
+        feedbackEl.innerHTML = '⚠️ Isi terlebih dahulu kedua kolom <strong class="font-mono">Δx</strong> dan <strong class="font-mono">Δy</strong> sebelum memeriksa jawaban.';
+        return;
+      }
+
+      const userDx = Math.abs(Number(inDx.value));
+      const userDy = Math.abs(Number(inDy.value));
+      const item = m3QuestionsBank[state.m3.round];
+
+      state.m3.answered = true;
+      inDx.disabled = true;
+      inDy.disabled = true;
+
+      const checkBtn = document.getElementById('m3CheckBtn');
+      checkBtn.disabled = true;
+      checkBtn.classList.add('opacity-50', 'pointer-events-none');
+
+      // Gambar garis bantu segitiga siku-siku pada peta
+      drawM3Grid(item, true);
+
+      const isCorrect = (userDx === item.dx) && (userDy === item.dy);
+      if (isCorrect) {
+        state.m3.score++;
+        document.getElementById('m3ScoreBadge').textContent = `Skor: ${state.m3.score}`;
+
+        feedbackEl.className = 'mt-4 rounded-xl p-4 border border-emerald-500/40 bg-emerald-500/15 text-emerald-200 text-sm leading-relaxed animate-pop';
+        feedbackEl.innerHTML = `
+          <div class="font-bold text-emerald-300 mb-1">✓ Akurat!</div>
+          Dari <span class="font-mono">x = ${item.a.x}</span> ke <span class="font-mono">x = ${item.b.x}</span> berjarak <strong class="font-mono text-white">${item.dx} satuan</strong> (<span class="font-mono">Δx = ${item.dx}</span>), dan dari <span class="font-mono">y = ${item.a.y}</span> ke <span class="font-mono">y = ${item.b.y}</span> berjarak <strong class="font-mono text-white">${item.dy} satuan</strong> (<span class="font-mono">Δy = ${item.dy}</span>). Perhatikan segitiga siku-siku bantu yang terbentuk pada petak!
+        `;
+      } else {
+        feedbackEl.className = 'mt-4 rounded-xl p-4 border border-rose-500/40 bg-rose-500/15 text-rose-200 text-sm leading-relaxed animate-pop';
+        feedbackEl.innerHTML = `
+          <div class="font-bold text-rose-300 mb-1">✕ Periksa Kembali Langkah Petaknya</div>
+          Jawaban yang tepat adalah <strong class="font-mono text-white">Δx = ${item.dx}</strong> dan <strong class="font-mono text-white">Δy = ${item.dy}</strong>. Hitung jumlah kotak mendatar antara <span class="font-mono">${item.a.x}</span> dan <span class="font-mono">${item.b.x}</span> (selisihnya ${item.dx}), lalu kotak tegak antara <span class="font-mono">${item.a.y}</span> dan <span class="font-mono">${item.b.y}</span> (selisihnya ${item.dy}).
+        `;
+      }
+
+      updateGlobalProgress();
+
+      const nextBtn = document.getElementById('m3NextBtn');
+      const isLast = state.m3.round >= state.m3.total - 1;
+      if (isLast) {
+        nextBtn.textContent = 'Lihat Ringkasan Kesiapan →';
+      } else {
+        nextBtn.textContent = 'Peta Berikutnya →';
+      }
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextM3Question() {
+      if (state.m3.round < state.m3.total - 1) {
+        state.m3.round++;
+        renderM3Question();
+      } else {
+        state.singleRetryMode = false;
+        showSummaryScreen();
+      }
+    }
+
+    // =========================================================================
+    // RINGKASAN KESIAPAN & REKOMENDASI PERSONAL
+    // =========================================================================
+    function showSummaryScreen() {
+      showScreen('screen-summary');
+
+      const totalEarned = state.m1.score + state.m2.score + state.m3.score;
+      const totalMax = state.m1.total + state.m2.total + state.m3.total; // 16
+      const pct = Math.round((totalEarned / totalMax) * 100);
+
+      document.getElementById('summaryTotalPercent').textContent = `${pct}%`;
+      document.getElementById('summaryTotalPoints').textContent = `${totalEarned} / ${totalMax} Poin`;
+
+      const overallEl = document.getElementById('summaryOverallStatus');
+      if (pct >= 85) {
+        overallEl.textContent = '🌟 Sangat Siap Masuk ke Unit 1!';
+        overallEl.className = 'mt-3 text-base font-bold text-emerald-400';
+      } else if (pct >= 65) {
+        overallEl.textContent = '👍 Cukup Siap, Tinggal Sedikit Penguatan!';
+        overallEl.className = 'mt-3 text-base font-bold text-indigo-300';
+      } else {
+        overallEl.textContent = '🧭 Yuk Ulangi Misi yang Masih Ragu Sebelum Lanjut!';
+        overallEl.className = 'mt-3 text-base font-bold text-amber-400';
+      }
+
+      // Evaluasi Misi 1
+      document.getElementById('sumM1Score').textContent = `${state.m1.score} / ${state.m1.total}`;
+      const m1Ok = state.m1.score >= 4;
+      setCardStatus('sumM1Status', 'sumM1Advice', m1Ok,
+        'Matamu sudah tajam mengenali hipotenusa di hadapan sudut 90° meski segitiganya diputar miring.',
+        'Ingat tipsnya: selalu cari dulu simbol kotak 90°, lalu tarik garis lurus ke sisi di seberangnya.'
+      );
+
+      // Evaluasi Misi 2
+      document.getElementById('sumM2Score').textContent = `${state.m2.score} / ${state.m2.total}`;
+      const m2Ok = state.m2.score >= 6;
+      setCardStatus('sumM2Status', 'sumM2Advice', m2Ok,
+        'Refleks berhitung bilangan kuadrat dan akar kuadratmu sudah sangat kuat untuk rumus Pythagoras.',
+        'Biasakan menghafal pasangan kuadrat 1² hingga 15² (terutama 12²=144, 13²=169, 14²=196, 15²=225).'
+      );
+
+      // Evaluasi Misi 3
+      document.getElementById('sumM3Score').textContent = `${state.m3.score} / ${state.m3.total}`;
+      const m3Ok = state.m3.score >= 2;
+      setCardStatus('sumM3Status', 'sumM3Advice', m3Ok,
+        'Kamu sudah lancar membaca selisih langkah mendatar (Δx) dan tegak (Δy) pada bidang koordinat.',
+        'Saat melewati angka nol dari negatif ke positif, jumlahkan jarak keduanya ke titik nol.'
+      );
+    }
+
+    function setCardStatus(badgeId, adviceId, isMantap, goodText, retryText) {
+      const badge = document.getElementById(badgeId);
+      const advice = document.getElementById(adviceId);
+      if (isMantap) {
+        badge.textContent = '✓ Mantap';
+        badge.className = 'px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+        advice.textContent = goodText;
+      } else {
+        badge.textContent = '! Perlu Penguatan';
+        badge.className = 'px-2 py-0.5 rounded text-[11px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+        advice.textContent = retryText;
+      }
+    }
+
+    function retrySingleMission(missionNumber) {
+      state.singleRetryMode = true;
+      if (missionNumber === 1) startMission1();
+      if (missionNumber === 2) startMission2();
+      if (missionNumber === 3) startMission3();
+    }
+
+    function resetAllModules() {
+      state.singleRetryMode = false;
+      state.m1 = { score: 0, total: 5, round: 0, answered: false };
+      state.m2 = { score: 0, total: 8, round: 0, streak: 0, answered: false };
+      state.m3 = { score: 0, total: 3, round: 0, answered: false };
+      showScreen('screen-intro');
+    }
+
+    // Inisialisasi awal saat halaman dimuat
+    window.onload = function () {
+      showScreen('screen-intro');
+    };
+  </script>
+<script>
+(function(){var inHub=false;try{inHub=window.parent&&window.parent!==window}catch(e){}
+if(inHub)document.documentElement.classList.add('in-hub');
+document.querySelectorAll('[data-go]').forEach(function(a){a.addEventListener('click',function(e){if(inHub){e.preventDefault();parent.postMessage({numa:true,type:'goto',target:a.dataset.go},'*')}})});
+if(inHub)parent.postMessage({numa:true,type:'opened',target:'tahap-0'},'*');})();
+</script>
+</body>
+</html>

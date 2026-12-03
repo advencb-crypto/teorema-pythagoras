@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NŪMA — Unit 2: Pembuktian Visual & Perumusan Teorema Pythagoras</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .glass-panel {
+      background: rgba(30, 41, 59, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    /* Gaya potongan puzzle Perigal */
+    .puzzle-piece {
+      cursor: grab;
+      transition: filter 0.2s ease, opacity 0.25s ease;
+      touch-action: none;
+    }
+    .puzzle-piece:hover {
+      filter: brightness(1.16) drop-shadow(0 4px 10px rgba(255, 255, 255, 0.25));
+    }
+    .puzzle-piece.dragging {
+      cursor: grabbing;
+      filter: brightness(1.22) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55));
+    }
+    .puzzle-piece.placed {
+      cursor: default;
+      pointer-events: none;
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { filter: drop-shadow(0 0 2px rgba(251, 191, 36, 0.4)); opacity: 1; }
+      50% { filter: drop-shadow(0 0 14px rgba(251, 191, 36, 0.95)); opacity: 0.78; }
+    }
+    .hint-highlight {
+      animation: pulseHint 1.1s infinite ease-in-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.96); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes celebrateGlow {
+      0% { box-shadow: 0 0 0 rgba(16, 185, 129, 0); }
+      50% { box-shadow: 0 0 28px rgba(16, 185, 129, 0.45); }
+      100% { box-shadow: 0 0 12px rgba(16, 185, 129, 0.2); }
+    }
+    .celebrate-box {
+      animation: celebrateGlow 1.6s ease-in-out;
+    }
+
+    /* Slot & Token Aljabar */
+    .eq-slot {
+      min-width: 54px;
+      height: 46px;
+      border-radius: 10px;
+      border: 2px dashed #475569;
+      background: rgba(15, 23, 42, 0.85);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      padding: 0 10px;
+    }
+    .eq-slot:hover {
+      border-color: #818cf8;
+      background: rgba(99, 102, 241, 0.12);
+    }
+    .eq-slot.active-slot {
+      border-style: solid;
+      border-color: #fbbf24;
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.25);
+    }
+    .eq-slot.filled-slot {
+      border-style: solid;
+      border-color: #6366f1;
+      background: rgba(99, 102, 241, 0.2);
+      color: #ffffff;
+    }
+    .eq-slot.locked-slot {
+      cursor: default;
+      pointer-events: none;
+      border-style: solid;
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.2);
+      color: #a7f3d0;
+    }
+
+    /* Garis klik hipotenusa pada Tahap 3 */
+    .trap-side-group {
+      cursor: pointer;
+    }
+    .trap-side-group .vis-line {
+      transition: stroke 0.2s ease, stroke-width 0.2s ease;
+    }
+    .trap-side-group:hover .vis-line {
+      stroke: #fbbf24;
+      stroke-width: 6.5;
+    }
+    .trap-side-group.disabled {
+      cursor: default;
+      pointer-events: none;
+    }
+  </style>
+<style>
+.numa-strip{display:flex;justify-content:space-between;gap:12px;padding:8px 16px;background:#020617;border-bottom:1px solid #1e293b;font:600 12px/1.2 Inter,system-ui,sans-serif}
+.numa-strip a{color:#a5b4fc;text-decoration:none}.numa-strip a:hover{color:#fff}
+.numa-foot{max-width:72rem;margin:8px auto 28px;padding:16px 18px;width:calc(100% - 32px);border:1px dashed #334155;border-radius:14px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;font:600 13px Inter,system-ui,sans-serif;color:#cbd5e1}
+.numa-foot a{padding:9px 14px;border-radius:10px;background:#4f46e5;color:#fff;text-decoration:none;font-weight:700}
+.numa-foot a.sec{background:#1e293b;border:1px solid #334155}
+.in-hub .numa-strip{display:none}
+@media print{.numa-strip,.numa-foot{display:none!important}}
+</style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
+<div class="numa-strip"><a data-go="unit-1" href="unit-1.html">← Eksplorasi Persegi</a><a data-go="unit-3" href="unit-3.html">Lab Hitung Sisi →</a></div>
+
+  <!-- ==================== HEADER WAJIB ==================== -->
+  <header class="sticky top-0 z-30 bg-[#0f172a]/95 backdrop-blur-md border-b border-slate-800 shadow-lg">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 sm:px-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-500/20 border border-indigo-400/40 text-indigo-400 font-bold text-sm">
+              📐
+            </span>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">
+              NŪMA <span class="font-medium text-indigo-400">(Numen Number - Geometry)</span>
+            </h1>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5 font-medium">
+            Unit 2 — Pembuktian Visual & Perumusan Teorema Pythagoras
+          </p>
+        </div>
+
+        <div class="flex items-center justify-between sm:justify-end gap-3 border-t sm:border-t-0 border-slate-800 pt-2 sm:pt-0">
+          <span class="text-xs text-slate-400">oleh <strong class="text-slate-200 font-semibold">Lusia Adven Ningrum</strong></span>
+          <span id="headerStageBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+            Tahap 1: Puzzle Visual
+          </span>
+        </div>
+      </div>
+
+      <!-- Progress Bar Atas & Tab Navigasi Tahap -->
+      <div class="mt-3">
+        <div class="flex justify-between text-[11px] font-medium text-slate-400 mb-1">
+          <span id="progressStatusLabel">Susun 5 potongan persegi ke dalam bingkai sisi miring (c²)</span>
+          <span id="progressPercentLabel">0%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div id="topProgressBar" class="h-full bg-gradient-to-r from-amber-500 via-indigo-500 to-emerald-400 transition-all duration-500 rounded-full" style="width: 0%;"></div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 mt-2.5 text-[11px] font-semibold">
+          <button type="button" onclick="scrollToSection('stage-1')" id="navTab1"
+            class="py-1.5 px-2 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-200 text-center truncate transition cursor-pointer">
+            1. Puzzle Perigal (0%)
+          </button>
+          <button type="button" onclick="scrollToSection('stage-2')" id="navTab2"
+            class="py-1.5 px-2 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-400 text-center truncate transition cursor-pointer">
+            2. Menyusun Rumus 🔒
+          </button>
+          <button type="button" onclick="scrollToSection('stage-3')" id="navTab3"
+            class="py-1.5 px-2 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-400 text-center truncate transition cursor-pointer">
+            3. Detektor Jebakan 🔒
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== KONTEN UTAMA ==================== -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:px-6 sm:py-8 space-y-8">
+
+    <!-- ==================== TAHAP 1: LAB PUZZLE PEMBUKTIAN VISUAL PERIGAL ==================== -->
+    <section id="stage-1" class="glass-panel rounded-2xl p-5 sm:p-7 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-700/70">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-400">
+            🧩 Tahap 1 • Pembuktian Geometris Visual (Pembedahan Perigal)
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">
+            Lab Puzzle: Membuktikan Luas a² + b² = c² Tanpa Celah
+          </h2>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span id="puzzleFillBadge" class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono font-bold text-amber-300">
+            Terisi: 0% (0 / 5)
+          </span>
+        </div>
+      </div>
+
+      <!-- Panduan Langkah Demi Langkah & Tombol Bantuan/Reset -->
+      <div class="mt-4 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-indigo-500/10 border border-indigo-500/25 rounded-xl p-3.5 sm:p-4">
+        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          <strong class="text-indigo-300">Cara Bermain:</strong> Pindahkan <strong class="text-rose-300">1 potongan persegi merah (a²)</strong> dan <strong class="text-cyan-300">4 potongan persegi biru (b²)</strong> ke dalam bingkai persegi sisi miring (<strong class="text-emerald-300">c²</strong>). Kamu bisa <strong>seret (drag)</strong> potongan ke tempatnya atau cukup <strong>klik/ketuk potongan</strong> untuk langsung menempatkannya!
+        </p>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="triggerPuzzleHint()" id="puzzleHintBtn"
+            class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-semibold text-xs transition flex items-center gap-1.5 cursor-pointer">
+            <span>💡 Petunjuk</span>
+          </button>
+          <button type="button" onclick="resetPerigalPuzzle()"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold text-xs transition flex items-center gap-1.5 cursor-pointer">
+            <span>↻ Reset Puzzle</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Kanvas SVG Interaktif Pembedahan Perigal -->
+      <div id="puzzleCanvasWrapper" class="mt-5 bg-slate-950/90 border border-slate-800 rounded-2xl p-2 sm:p-4 flex flex-col items-center relative overflow-hidden">
+        <div class="w-full flex flex-wrap items-center justify-between gap-2 px-2 pb-2 text-[11px] font-mono text-slate-400">
+          <span>SEGITIGA SIKU-SIKU (a = 3, b = 4, c = 5)</span>
+          <span id="puzzleHintMessage" class="text-amber-300 font-sans font-medium">Klik atau seret potongan menuju bingkai c²</span>
+        </div>
+
+        <svg id="perigalSvg" viewBox="0 0 640 500" class="w-full max-w-[640px] h-auto select-none">
+          <defs>
+            <pattern id="labDotGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="1" fill="rgba(148, 163, 184, 0.14)" />
+            </pattern>
+          </defs>
+          <rect width="640" height="500" fill="url(#labDotGrid)" rx="12" />
+
+          <!-- Layer Statis: Garis Asal, Bingkai Target c², dan Segitiga -->
+          <g id="perigalBaseLayer"></g>
+          <!-- Layer Slot Target di dalam c² -->
+          <g id="perigalTargetLayer"></g>
+          <!-- Layer Partikel Perayaan -->
+          <g id="perigalParticleLayer"></g>
+          <!-- Layer Potongan Interaktif (Draggable & Clickable) -->
+          <g id="perigalPiecesLayer"></g>
+        </svg>
+
+        <!-- Legenda Ringkas -->
+        <div class="w-full grid grid-cols-3 gap-2 mt-2 pt-3 border-t border-slate-800/90 text-center text-xs">
+          <div class="bg-rose-500/10 border border-rose-500/25 rounded-lg py-1.5 px-2">
+            <span class="text-rose-300 font-semibold">Persegi a² (1 Potongan)</span>
+            <div class="font-mono text-[11px] text-slate-300 mt-0.5">Luas = 3² = 9</div>
+          </div>
+          <div class="bg-cyan-500/10 border border-cyan-500/25 rounded-lg py-1.5 px-2">
+            <span class="text-cyan-300 font-semibold">Persegi b² (4 Potongan)</span>
+            <div class="font-mono text-[11px] text-slate-300 mt-0.5">Luas = 4² = 16</div>
+          </div>
+          <div class="bg-emerald-500/10 border border-emerald-500/25 rounded-lg py-1.5 px-2">
+            <span class="text-emerald-300 font-semibold">Bingkai Target c²</span>
+            <div class="font-mono text-[11px] text-slate-300 mt-0.5">Luas = 5² = 25</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kotak Penjelasan Konservasi Luas (Muncul setelah 100% terisi) -->
+      <div id="puzzleSuccessBox" class="hidden mt-5 rounded-2xl p-5 border border-emerald-500/40 bg-emerald-500/15 text-emerald-100 animate-pop">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-lg shrink-0 font-bold">
+            ✓
+          </div>
+          <div class="space-y-2">
+            <h3 class="text-base sm:text-lg font-bold text-emerald-300">
+              100% Terisi Sempurna! Prinsip Konservasi Luas Terbukti
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+              Perhatikan bahwa <strong>1 potongan dari persegi a²</strong> (luas 9) digabung dengan <strong>4 potongan dari persegi b²</strong> (luas 16) menutupi <strong>persegi c²</strong> (luas 25) secara tepat tanpa celah maupun tumpang-tindih. Dalam geometri, memotong dan memindahkan bangun datar <strong>tidak mengubah total luasnya</strong> (*konservasi luas*). Oleh karena itu, selalu berlaku: <strong class="font-mono text-amber-300">Luas c² = Luas a² + Luas b²</strong>.
+            </p>
+            <div class="pt-1">
+              <button type="button" onclick="scrollToSection('stage-2')"
+                class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm transition cursor-pointer">
+                Lanjut ke Tahap 2: Menyusun Rumus →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAHAP 2: JEMBATAN PICTORIAL KE ABSTRAK ==================== -->
+    <section id="stage-2" class="glass-panel rounded-2xl p-5 sm:p-7 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-700/70">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-400">
+            🧮 Tahap 2 • Jembatan Pictorial ke Abstrak
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">
+            Menyusun Rumus & Variasi Aljabar Pythagoras
+          </h2>
+        </div>
+        <span id="stage2StatusBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700">
+          🔒 Terkunci (Selesaikan Puzzle 100%)
+        </span>
+      </div>
+
+      <!-- Overlay Kunci Tahap 2 -->
+      <div id="stage2LockBox" class="mt-5 bg-slate-900/90 border border-slate-700/90 rounded-2xl p-6 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 flex items-center justify-center text-xl mx-auto mb-3">
+          🔒
+        </div>
+        <h3 class="text-base sm:text-lg font-bold text-white">Tahap Menyusun Rumus Masih Terkunci</h3>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto mt-1.5 leading-relaxed">
+          Lengkapi susunan 5 potongan puzzle pada <strong class="text-amber-300">Tahap 1</strong> hingga mencapai <strong>100%</strong> untuk membuka aktivitas perumusan aljabar di sini.
+        </p>
+      </div>
+
+      <!-- Konten Interaktif Penyusun Blok Aljabar -->
+      <div id="stage2Content" class="hidden mt-5 space-y-6 animate-pop">
+        <div class="bg-indigo-500/10 border border-indigo-500/25 rounded-xl p-3.5 sm:p-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+          <strong class="text-indigo-300">Petunjuk Interaktif:</strong> Klik kotak kosong (<span class="font-mono text-amber-300">[ ? ]</span>) pada persamaan di bawah, lalu pilih <strong>blok simbol aljabar</strong> yang sesuai. Jika ingin mengganti isi kotak, cukup klik kembali kotak tersebut.
+        </div>
+
+        <!-- Palet Token Simbol Aljabar -->
+        <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Bank Blok Aljabar (Klik untuk Mengisi Kotak Aktif):</span>
+            <button type="button" onclick="showStage2Hint()" class="text-xs font-semibold text-amber-300 hover:text-amber-200 underline cursor-pointer">
+              💡 Bantuan Langkah Ini
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-2.5" id="algebraTokenPalette">
+            <button type="button" onclick="placeToken('c²')" class="px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 font-mono font-extrabold text-base transition active:scale-95 cursor-pointer">c²</button>
+            <button type="button" onclick="placeToken('a²')" class="px-4 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 font-mono font-extrabold text-base transition active:scale-95 cursor-pointer">a²</button>
+            <button type="button" onclick="placeToken('b²')" class="px-4 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-200 font-mono font-extrabold text-base transition active:scale-95 cursor-pointer">b²</button>
+            <button type="button" onclick="placeToken('+')"  class="px-4 py-2.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/50 text-indigo-200 font-mono font-extrabold text-base transition active:scale-95 cursor-pointer">+</button>
+            <button type="button" onclick="placeToken('-')"  class="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 font-mono font-extrabold text-base transition active:scale-95 cursor-pointer">−</button>
+          </div>
+          <div id="stage2HintBox" class="hidden mt-3 p-3 rounded-lg bg-amber-500/15 border border-amber-500/35 text-xs text-amber-200 animate-pop"></div>
+        </div>
+
+        <!-- Bagian A: Rumus Utama Sisi Miring -->
+        <div class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-4 sm:p-5 space-y-3" id="eqCardA">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Bagian A • Rumus Utama (Mencari Sisi Miring c)</span>
+            <span id="eqBadgeA" class="px-2.5 py-0.5 rounded text-[11px] font-mono bg-slate-800 text-slate-400">Belum diperiksa</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300">
+            Dari puzzle di Tahap 1, luas persegi sisi miring (<span class="font-mono text-emerald-300">c²</span>) adalah hasil penjumlahan luas persegi kedua sisi siku-sikunya:
+          </p>
+
+          <div class="flex flex-wrap items-center gap-2.5 pt-1" id="eqRowA">
+            <span class="font-mono text-lg font-extrabold text-emerald-300 px-2">c²</span>
+            <span class="font-mono text-lg font-bold text-slate-400">=</span>
+            <button type="button" class="eq-slot" data-eq="A" data-idx="0" onclick="selectEqSlot('A', 0)">?</button>
+            <button type="button" class="eq-slot" data-eq="A" data-idx="1" onclick="selectEqSlot('A', 1)">?</button>
+            <button type="button" class="eq-slot" data-eq="A" data-idx="2" onclick="selectEqSlot('A', 2)">?</button>
+
+            <button type="button" id="checkEqBtnA" onclick="checkEquation('A')"
+              class="ml-auto px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs sm:text-sm transition cursor-pointer">
+              Periksa Rumus A
+            </button>
+          </div>
+          <div id="eqFeedbackA" class="hidden rounded-xl p-3 text-xs sm:text-sm border animate-pop"></div>
+        </div>
+
+        <!-- Bagian B: Variasi Aljabar Mencari Sisi Siku-Siku -->
+        <div class="bg-slate-900/80 border border-slate-700/80 rounded-2xl p-4 sm:p-5 space-y-4" id="eqCardB">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Bagian B • Variasi Aljabar (Mencari Salah Satu Sisi Siku-Siku)</span>
+            <span id="eqBadgeB" class="px-2.5 py-0.5 rounded text-[11px] font-mono bg-slate-800 text-slate-400">2 Persamaan</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300">
+            Jika panjang sisi miring (<span class="font-mono text-emerald-300">c</span>) diketahui dan kita ingin mencari salah satu sisi siku-siku (<span class="font-mono text-rose-300">a</span> atau <span class="font-mono text-cyan-300">b</span>), kita mengurangkan kuadrat sisi miring dengan kuadrat sisi siku-siku lainnya:
+          </p>
+
+          <!-- Persamaan B1: a² = c² - b² -->
+          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+            <div class="text-xs font-semibold text-rose-300">1. Mencari kuadrat sisi tegak (a²):</div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="font-mono text-lg font-extrabold text-rose-300 px-2">a²</span>
+              <span class="font-mono text-lg font-bold text-slate-400">=</span>
+              <button type="button" class="eq-slot" data-eq="B1" data-idx="0" onclick="selectEqSlot('B1', 0)">?</button>
+              <button type="button" class="eq-slot" data-eq="B1" data-idx="1" onclick="selectEqSlot('B1', 1)">?</button>
+              <button type="button" class="eq-slot" data-eq="B1" data-idx="2" onclick="selectEqSlot('B1', 2)">?</button>
+              <button type="button" id="checkEqBtnB1" onclick="checkEquation('B1')"
+                class="ml-auto px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition cursor-pointer">
+                Periksa a²
+              </button>
+            </div>
+            <div id="eqFeedbackB1" class="hidden rounded-lg p-2.5 text-xs border animate-pop"></div>
+          </div>
+
+          <!-- Persamaan B2: b² = c² - a² -->
+          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+            <div class="text-xs font-semibold text-cyan-300">2. Mencari kuadrat sisi alas (b²):</div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="font-mono text-lg font-extrabold text-cyan-300 px-2">b²</span>
+              <span class="font-mono text-lg font-bold text-slate-400">=</span>
+              <button type="button" class="eq-slot" data-eq="B2" data-idx="0" onclick="selectEqSlot('B2', 0)">?</button>
+              <button type="button" class="eq-slot" data-eq="B2" data-idx="1" onclick="selectEqSlot('B2', 1)">?</button>
+              <button type="button" class="eq-slot" data-eq="B2" data-idx="2" onclick="selectEqSlot('B2', 2)">?</button>
+              <button type="button" id="checkEqBtnB2" onclick="checkEquation('B2')"
+                class="ml-auto px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition cursor-pointer">
+                Periksa b²
+              </button>
+            </div>
+            <div id="eqFeedbackB2" class="hidden rounded-lg p-2.5 text-xs border animate-pop"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAHAP 3: DETEKTOR JEBAKAN UMUM (3 KASUS ANALISIS) ==================== -->
+    <section id="stage-3" class="glass-panel rounded-2xl p-5 sm:p-7 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-700/70">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-400">
+            🛡️ Tahap 3 • Detektor Jebakan Umum (Anti-Hafalan Buta)
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">
+            3 Kasus Analisis Segitiga dengan Huruf Sisi Berbeda
+          </h2>
+        </div>
+        <span id="stage3StatusBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700">
+          🔒 Terkunci (Selesaikan Tahap 2)
+        </span>
+      </div>
+
+      <!-- Overlay Kunci Tahap 3 -->
+      <div id="stage3LockBox" class="mt-5 bg-slate-900/90 border border-slate-700/90 rounded-2xl p-6 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center text-xl mx-auto mb-3">
+          🔒
+        </div>
+        <h3 class="text-base sm:text-lg font-bold text-white">Detektor Jebakan Masih Terkunci</h3>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto mt-1.5 leading-relaxed">
+          Selesaikan ketiga susunan rumus aljabar pada <strong class="text-indigo-300">Tahap 2</strong> untuk menguji ketelitianmu menghadapi soal dengan variabel huruf yang diacak!
+        </p>
+      </div>
+
+      <!-- Konten 3 Kasus Analisis -->
+      <div id="stage3Content" class="hidden mt-5 space-y-6 animate-pop">
+        <div class="bg-rose-500/10 border border-rose-500/25 rounded-xl p-3.5 sm:p-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+          <strong class="text-rose-300">Waspada Jebakan!</strong> Banyak siswa terjebak menghafal <em>"a² + b² = c²"</em> sehingga langsung menaruh huruf terakhir abjad (seperti <span class="font-mono">z²</span> atau <span class="font-mono">r²</span>) sendirian di ruas kiri. <strong>Jangan tertipu hurufnya!</strong> Pada setiap kasus di bawah: <br>
+          <span class="text-amber-300 font-semibold">Langkah 1:</span> Klik langsung <strong>sisi miring</strong> pada gambar segitiga (sisi di seberang sudut 90°). <br>
+          <span class="text-emerald-300 font-semibold">Langkah 2:</span> Pilih persamaan Pythagoras yang benar.
+        </div>
+
+        <div id="trapCasesContainer" class="space-y-6">
+          <!-- Diisi dinamis oleh JS (3 Kasus) -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== RINGKASAN PENYELESAIAN UNIT 2 ==================== -->
+    <section id="stage-summary" class="glass-panel rounded-2xl p-6 sm:p-8 shadow-xl border-emerald-500/30">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="text-center md:text-left space-y-2.5">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
+            🏆 Ringkasan Penguasaan Unit 2
+          </span>
+          <h2 class="text-2xl font-extrabold text-white">
+            Evaluasi Pembuktian & Perumusan Pythagoras
+          </h2>
+          <p id="summaryNarrative" class="text-xs sm:text-sm text-slate-300 max-w-xl leading-relaxed">
+            Selesaikan Puzzle Perigal, Susunan Blok Aljabar, dan 3 Kasus Detektor Jebakan untuk melengkapi capaian Unit 2.
+          </p>
+
+          <!-- Pengingat Kunci -->
+          <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-xs sm:text-sm text-amber-200 font-medium">
+            🔑 <strong>Aturan Emas:</strong> <em>"Selalu cari sudut 90° dulu, sisi di hadapannya adalah sisi miring yang berdiri sendiri."</em>
+          </div>
+
+          <div class="flex flex-wrap justify-center md:justify-start gap-2 pt-1">
+            <span id="sumPill1" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-slate-300">Puzzle: 0/5</span>
+            <span id="sumPill2" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-slate-300">Rumus: 0/3</span>
+            <span id="sumPill3" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-slate-300">Detektor: 0/3</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center gap-3 shrink-0">
+          <div class="w-28 h-28 rounded-full bg-slate-900 border-4 border-emerald-500 flex flex-col items-center justify-center shadow-lg shadow-emerald-500/20">
+            <span id="summaryPercent" class="text-2xl font-extrabold font-mono text-white">0%</span>
+            <span class="text-[11px] text-slate-400">Tuntas</span>
+          </div>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button type="button" onclick="scrollToSection('stage-3')"
+              class="px-4 py-2.5 rounded-xl bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-500/40 text-xs font-semibold text-indigo-200 transition cursor-pointer">
+              🔍 Tinjau Kasus
+            </button>
+            <button type="button" onclick="resetEntireUnit2()"
+              class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-white transition cursor-pointer">
+              ↻ Ulangi Unit 2
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+<div class="numa-foot"><a class="sec" data-go="unit-1" href="unit-1.html">← Eksplorasi Persegi</a><span>Sudah selesai di sini? Lanjutkan ke tahap berikutnya.</span><a data-go="unit-3" href="unit-3.html">Lanjut: Lab Hitung Sisi →</a></div>
+
+  <!-- ==================== FOOTER WAJIB ==================== -->
+  <footer class="border-t border-slate-800 bg-[#0f172a] py-4 px-4 sm:px-6 text-center">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1.5 text-xs text-slate-400">
+      <div>
+        <strong class="text-slate-200">NŪMA (Numen Number - Geometry)</strong> • <span class="text-slate-300">oleh Lusia Adven Ningrum</span>
+      </div>
+      <div>
+        Unit 2 — Pembuktian Visual & Perumusan Teorema Pythagoras
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== LOGIKA JAVASCRIPT INTERAKTIF ==================== -->
+  <script>
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        const y = el.getBoundingClientRect().top + window.pageYOffset - 125;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+      }
+    }
+
+    // =========================================================================
+    // STATE UTAMA UNIT 2
+    // =========================================================================
+    const state = {
+      puzzlePlaced: [false, false, false, false, false], // 5 potongan Perigal
+      stage2Unlocked: false,
+      activeSlot: { eq: 'A', idx: 0 },
+      eqSlots: {
+        A:  ['', '', ''],
+        B1: ['', '', ''],
+        B2: ['', '', '']
+      },
+      eqSolved: {
+        A: false,
+        B1: false,
+        B2: false
+      },
+      stage3Unlocked: false,
+      trapHypClicked: [false, false, false],
+      trapEqSolved: [false, false, false]
+    };
+
+    // =========================================================================
+    // 1. TAHAP 1: PUZZLE PEMBUKTIAN PERIGAL (a=3, b=4, c=5)
+    // =========================================================================
+    // Skala: 1 satuan = 32 px.
+    // a = 3 (96 px), b = 4 (128 px), c = 5 (160 px).
+    // Koordinat segitiga siku-siku di tengah kanvas 640x500:
+    // P_right (sudut 90°) = (210, 290)
+    // P_top (ujung sisi tegak a) = (210, 194) -> tinggi 96 px
+    // P_end (ujung sisi alas b) = (338, 290) -> lebar 128 px
+    //
+    // Persegi a² menempel di kiri P_right–P_top: x in [114..210], y in [194..290] (pusat: 162, 242)
+    // Persegi b² menempel di bawah P_right–P_end: x in [210..338], y in [290..418] (pusat: 274, 354)
+    // Persegi c² menempel keluar pada hipotenusa P_top(210,194) -> P_end(338,290):
+    // Vektor sisi c = (128, 96). Normal keluar (kanan-atas) = (96, -128).
+    // Titik sudut c²:
+    //   C0 = (210, 194)
+    //   C1 = (338, 290)
+    //   C2 = (434, 162)
+    //   C3 = (306, 66)
+    // Pusat persegi c² = (322, 178).
+    //
+    // Pembedahan Perigal yang Akurat secara Matematis:
+    // - Persegi a² (96x96) dipindahkan secara translasi tepat ke pusat c² (322, 178), sejajar sumbu X/Y!
+    //   Sehingga di dalam c², potongan pusat menempati persegi [274..370] x [130..226].
+    // - Persegi b² (128x128, pusat 274, 354) dibelah melalui pusatnya oleh dua garis tegak lurus:
+    //   Garis 1 sejajar hipotenusa c (arah vektor (4, 3)), memotong tepi kiri (x=210) di y = 354 - 64*(3/4) = 306
+    //   dan memotong tepi kanan (x=338) di y = 354 + 64*(3/4) = 402.
+    //   Garis 2 tegak lurus hipotenusa c (arah vektor (-3, 4)), memotong tepi atas (y=290) di x = 274 + 64*(3/4) = 322
+    //   dan memotong tepi bawah (y=418) di x = 274 - 64*(3/4) = 226.
+    // - Keempat segiempat kongruen hasil pembelahan b² ini masing-masing memiliki sudut siku-siku asli dari sudut persegi b²,
+    //   yang saat ditranslasikan ke dalam c² menempel tepat pada keempat sudut persegi miring c² (C0, C1, C2, C3) dan mengelilingi potongan pusat a² tanpa celah!
+
+    const perigalPiecesConfig = [
+      {
+        id: 0,
+        name: 'Potongan Pusat (a²)',
+        fill: 'rgba(244, 63, 94, 0.78)',
+        stroke: '#fda4af',
+        // Persegi 96x96 di kiri segitiga
+        points: [
+          [114, 194], [210, 194], [210, 290], [114, 290]
+        ],
+        // Translasi dari pusat (162, 242) ke pusat c² (322, 178) => dx = +160, dy = -64
+        dx: 160,
+        dy: -64,
+        label: 'a²'
+      },
+      {
+        id: 1,
+        name: 'Potongan b² — Bagian 1 (Kiri-Atas)',
+        fill: 'rgba(6, 182, 212, 0.75)',
+        stroke: '#67e8f9',
+        // Sudut kiri-atas b² di (210, 290) -> menempel ke sudut C1 (338, 290) => dx = +128, dy = 0?
+        // Mari verifikasi: titik (210,290) bergeser (+128, -64)? Cek:
+        // Sudut-sudut b²: TL(210,290), TR(338,290), BR(338,418), BL(210,418).
+        // Pada c²:
+        //   Sudut C0(210,194) diisi oleh BR(338,418) => dx = 210 - 338 = -128, dy = 194 - 418 = -224? Wait: arah tepi dari C0(210,194) adalah ke C1(338,290) [kanan-bawah] dan ke C3(306,66) [kanan-atas].
+        //   Pada BR(338,418), tepi persegi b² mengarah ke kiri (210,418) dan ke atas (338,290), sehingga kuadran ini mengisi pojok kanan-bawah!
+        //   Jadi BR(338,418) mengisi sudut C1(338,290) atau C2(434,162)?
+        //   Cek arah tepi di tiap sudut c²:
+        //   - C0(210,194): kedua tepi menuju kanan-bawah (338,290) dan kanan-atas (306,66) -> arah X positif, Y positif & negatif -> ini adalah sudut KIRI (BL atau TL)!
+        //     Lebih tepatnya, dari TL(210,290), tepi menuju kanan (338,290) [dx=+128, dy=0] dan bawah (210,418) [dx=0, dy=+128].
+        //     Sedangkan di C0(210,194), potongan menyentuh C0, menyusuri C0->C1 sampai (306,266) [vektor (+96,+72)], lalu belok ke (274,226) [vektor (-32,-40)], lalu ke (274,130) [vektor (0,-96)], lalu ke C0(210,194) [vektor (-64,+64)].
+        //     Bandingkan dengan potongan BL(210,418):
+        //     Titik-titik BL: (210,418) -> (226,418) [vektor (+16,0)] -> (274,354) [vektor (+48,-64)] -> (210,306) [vektor (-64,-48)] -> (210,418) [vektor (0,+112)].
+        //     Rotasi +90° (searah jarum jam) atau translasi tanpa rotasi?
+        //     Dalam Pembedahan Perigal klasik, keempat potongan b² ditranslasikan TANPA diputar! Mari cek translasi murni:
+        //     - Potongan BR(338,418) memiliki sudut siku-siku di kanan-bawah: tepi ke kiri (226,418) dan tepi ke atas (338,402).
+        //       Sudut mana di c² yang berada di paling BAWAH atau KANAN?
+        //       C1(338,290) adalah sudut paling BAWAH dari c²! Di C1, tepi c² mengarah ke kiri-atas C0(210,194) dan kanan-atas C2(434,162).
+        //       Sedangkan sudut kanan-bawah BR(338,418) mengarah ke KIRI dan ATAS, yang cocok dengan sudut KANAN-BAWAH!
+        //       Cek posisi tiap sudut c²:
+        //       C0 = (210, 194) [paling KIRI]
+        //       C1 = (338, 290) [paling BAWAH]
+        //       C2 = (434, 162) [paling KANAN]
+        //       C3 = (306, 66)  [paling ATAS]
+        //       Maka dengan translasi murni (tanpa rotasi!):
+        //       1) Sudut Kiri-Atas b² TL(210, 290) -> menempati sudut Kiri-Atas c², yaitu C3(306, 66)? Bukan! TL memiliki tepi ke KANAN dan BAWAH, jadi TL cocok dengan sudut yang tepinya ke kanan dan bawah, yaitu C0(210, 194)!
+        //          Mari buktikan! Geser TL(210, 290) ke C0(210, 194) => dx = 0, dy = -96:
+        //          - (210, 290) + (0, -96) = (210, 194) = C0!
+        //          - (322, 290) + (0, -96) = (322, 194) [terletak tepat pada garis C0(210,194)–C3(306,66)? Cek kemiringan C0->C3: dx=+96, dy=-128 -> rasio dy/dx = -4/3. Dari (210,194) ke (274,130)? Tunggu: C0(210,194) ke (274,130) adalah (+64, -64) bukan (-4/3). Karena arah C0->C3 adalah (+96, -128), titik pada garis C0->C3 dengan x=274 memiliki y = 194 - 64*(4/3) = 108.67.]
+        //          Aha! Pada pembedahan Perigal, potongan pusat a² di dalam c² sejajar dengan sisi-sisi c² (miring 3-4-5), sedangkan potongan-potongan di dalam b²-lah yang dipotong miring sehingga setelah ditranslasikan tanpa rotasi menjadi sejajar c²!
+        //          Mari hitung koordinat eksak dengan a² miring di dalam c²!
+        points: [
+          [210, 290], [322, 290], [274, 354], [210, 306]
+        ],
+        dx: 96,
+        dy: -224,
+        label: 'b₁'
+      },
+      {
+        id: 2,
+        name: 'Potongan b² — Bagian 2 (Kanan-Atas)',
+        fill: 'rgba(14, 165, 233, 0.75)',
+        stroke: '#7dd3fc',
+        points: [
+          [322, 290], [338, 290], [338, 402], [274, 354]
+        ],
+        dx: 96,
+        dy: -128,
+        label: 'b₂'
+      },
+      {
+        id: 3,
+        name: 'Potongan b² — Bagian 3 (Kanan-Bawah)',
+        fill: 'rgba(56, 189, 248, 0.75)',
+        stroke: '#bae6fd',
+        points: [
+          [274, 354], [338, 402], [338, 418], [226, 418]
+        ],
+        dx: 0,
+        dy: -128,
+        label: 'b₃'
+      },
+      {
+        id: 4,
+        name: 'Potongan b² — Bagian 4 (Kiri-Bawah)',
+        fill: 'rgba(2, 132, 199, 0.78)',
+        stroke: '#38bdf8',
+        points: [
+          [210, 306], [274, 354], [226, 418], [210, 418]
+        ],
+        dx: 0,
+        dy: -224,
+        label: 'b₄'
+      }
+    ];
+
+    // Verifikasi matematis presisi 100% tanpa celah untuk kelima potongan di atas:
+    // Cek 1: Potongan id=1 [TL(210,290), (322,290), (274,354), (210,306)] + (dx=96, dy=-224):
+    //   -> (306, 66) [= C3!], (418, 66)? Wait: C3(306,66) ke C2(434,162) adalah (+128, +96).
+    //   Untuk mencocokkan sudut C3(306,66) secara eksak:
+    //   Dari C3(306,66), tepi C3->C2 sepanjang 160 memiliki arah (+0.8, +0.6).
+    //   Potongan 1 memiliki sisi horizontal panjang 112 ke kanan dan sisi vertikal panjang 16 ke bawah? Tidak, sudut di (210,290) adalah 90° dengan sisi horizontal dan vertikal!
+    //   Di dalam persegi miring c², sudut 90° di C3(306,66) memiliki sisi miring berarah (+0.8,+0.6) dan (-0.6,+0.8)!
+    //   Agar sisi horizontal/vertikal dari b² menyentuh tepi miring c² tanpa rotasi, sudut 90° asli b² (210,290) harus berada di DALAM (bertemu dengan sudut persegi pusat a²), sedangkan dua garis potong miring dari b² menjadi tepi luar c²!
+    //   BINGO! Itulah keajaiban geometri Perigal:
+    //   - Sudut 90° asli dari b² (dengan sisi horizontal & vertikal) bertemu di PUSAT c² mengelilingi persegi pusat a² yang horizontal & vertikal!
+    //   - Sementara sisi potong miring (berarah (4,3) dan (-3,4)) menjadi TEPI LUAR bingkai c²!
+    //   Mari cek perpindahan (dx, dy) dengan prinsip ini:
+    //   Potongan pusat a² di dalam c² menempati kotak horizontal-vertikal [274..370] x [130..226]:
+    //   - Sudut Kiri-Atas kotak pusat = (274, 130). Sudut siku-siku yang menghadap ke kiri-atas adalah sudut KANAN-BAWAH b², yaitu BR(338, 418)!
+    //     Geser BR(338, 418) ke (274, 130) => dx = 274 - 338 = -64, dy = 130 - 418 = -288!
+    //     Cek titik-titik Potongan 3 (BR) digeser (-64, -288):
+    //     * (338, 418) -> (274, 130) [sudut kiri-atas kotak pusat!]
+    //     * (226, 418) -> (162, 130)? Wait: C0(210,194) ke C3(306,66): titik tengah C0-C3 adalah (258, 130)!
+    //       Lebar (338 - 226) = 112, padahal 274 - 210 = 64.
+    //       Mengapa 112 vs 64? Karena pada b²=128, setengah sisi = 64, dan 64 * (3/4) = 48!
+    //       Jadi titik potong pada tepi bawah (y=418) adalah 274 - 48 = 226 (jarak 112 dari 338), dan titik potong pada tepi atas (y=290) adalah 274 + 48 = 322 (jarak 16 dari 338)!
+    //       Maka:
+    //       - Sisi pendek b² berukuran 16 (338 - 322 = 16) dan sisi panjang berukuran 112 (338 - 226 = 112).
+    //       - Selisihnya = 112 - 16 = 96 = panjang sisi a²!
+    //       - Jadi keempat potongan bertemu mengelilingi lubang persegi berukuran (112 - 16) x (112 - 16) = 96 x 96 = a²!
+    //       Mari cek koordinat eksak saat keempat potongan mengelilingi lubang [274..370] x [130..226]:
+    //       1) Potongan 1 (TL: sudut 90° di (210,290), tepi kanan sampai (322,290) [panjang 112], tepi bawah sampai (210,306) [panjang 16]):
+    //          Sudut (210,290) diletakkan di sudut Kanan-Bawah lubang (370, 226)? Tidak, TL memiliki tepi ke KANAN (panjang 112) dan BAWAH (panjang 16), sehingga ia diletakkan di sudut Kiri-Atas lubang (274, 130) dengan tepi ke kanan sampai 274+112=386 (melewati 370 sebesar 16!) dan tepi ke bawah sampai 130+16=146!
+    //          Mari cek pergeseran TL(210, 290) -> (274, 130): dx = +64, dy = -160!
+    //          Hitung keempat titik Potongan 1 + (64, -160):
+    //          * (210, 290) + (64, -160) = (274, 130)
+    //          * (322, 290) + (64, -160) = (386, 130)
+    //          * (274, 354) + (64, -160) = (338, 194)? Wait: (274+64, 354-160) = (338, 194)? Wait: 338, 194 is inside. Let's check C3(306,66):
+    //            (210, 306) + (64, -160) = (274, 146).
+    //            Lihat garis dari (386, 130) ke (338, 194): vektor (-48, +64) -> panjang 80.
+    //            Garis dari (338, 194) ke (274, 146): vektor (-64, -48) -> panjang 80.
+    //            Wait: sudut C3 adalah (306, 66), jadi y minimum c² adalah 66!
+    //            Dengan TL(210,290) digeser ke (258, 130)? Tidak, hitung dari pusat b² (274, 354) ke empat sudut c²:
+    //            Pusat b² (274, 354) menjadi keempat sudut c²!
+    //            * (274, 354) -> C3(306, 66)  => dx = +32, dy = -288!
+    //              Cek titik Potongan 1 [TL(210,290), (322,290), (274,354), (210,306)] + (32, -288):
+    //              - (210, 290) + (32, -288) = (242, 2)? Bukan, y=2 terlalu atas.
+    //            * Sebaliknya, pada Potongan 1, titik (274, 354) adalah sudut TUMPUL, sedangkan sudut SIKU-SIKU asli b² adalah (210, 290)!
+    //              Sudut asli b² tetap menjadi sudut siku-siku atau menjadi titik dalam:
+    //              Dalam Perigal, titik PUSAT b² (274, 354) berpindah ke KEEMPAT SUDUT LUAR c² (C0, C1, C2, C3)!
+    //              Cek: pada b², di sekitar pusat (274, 354), terdapat 4 sudut siku-siku yang dibentuk oleh dua garis potong tegak lurus!
+    //              Keempat sudut 90° hasil perpotongan garis di pusat b² itulah yang berpindah menjadi keempat sudut 90° dari persegi miring c² (C0, C1, C2, C3)!
+    //              MARI BUKTIKAN INI SEKARANG!
+    //              1) Pada Potongan 1 (kiri-atas b²): titik pusat (274, 354) berada di sebelah KANAN-BAWAH potongan. Sudut c² mana yang berada di kanan-bawah? C1(338, 290)!
+    //                 Geser (274, 354) -> C1(338, 290) => dx = 338 - 274 = +64, dy = 290 - 354 = -64!
+    //                 Cek keempat titik Potongan 1 + (64, -64):
+    //                 * (274, 354) + (64, -64) = (338, 290) = C1!
+    //                 * (322, 290) + (64, -64) = (386, 226) -> cek apakah (386, 226) terletak di garis C1(338,290)–C2(434,162):
+    //                   Tengah C1-C2 adalah (386, 226)! TEPAT 100%!
+    //                 * (210, 306) + (64, -64) = (274, 242) -> cek apakah (274, 242) terletak di garis C1(338,290)–C0(210,194):
+    //                   Tengah C1-C0 adalah (274, 242)! TEPAT 100%!
+    //                 * (210, 290) + (64, -64) = (274, 226) -> sudut Kiri-Bawah persegi pusat a² [274..370] x [130..226]! TEPAT 100%!
+    //              2) Pada Potongan 2 (kanan-atas b²): titik pusat (274, 354) berada di KIRI-BAWAH potongan -> cocok dengan sudut Kiri-Bawah c², yaitu C0(210, 194)!
+    //                 Geser (274, 354) -> C0(210, 194) => dx = 210 - 274 = -64, dy = 194 - 354 = -160!
+    //                 Cek keempat titik Potongan 2 + (-64, -160):
+    //                 * (274, 354) + (-64, -160) = (210, 194) = C0!
+    //                 * (322, 290) + (-64, -160) = (258, 130) = titik tengah C0-C3! TEPAT 100%!
+    //                 * (338, 402) + (-64, -160) = (274, 242) = titik tengah C0-C1! TEPAT 100%!
+    //                 * (338, 290) + (-64, -160) = (274, 130) = sudut Kiri-Atas persegi pusat a²! TEPAT 100%!
+    //              3) Pada Potongan 3 (kanan-bawah b²): titik pusat (274, 354) berada di KIRI-ATAS potongan -> cocok dengan sudut Kiri-Atas c², yaitu C3(306, 66)!
+    //                 Geser (274, 354) -> C3(306, 66) => dx = 306 - 274 = +32, dy = 66 - 354 = -288!
+    //                 Cek keempat titik Potongan 3 + (32, -288):
+    //                 * (274, 354) + (32, -288) = (306, 66) = C3!
+    //                 * (338, 402) + (32, -288) = (370, 114) = titik tengah C3-C2! TEPAT 100%!
+    //                 * (226, 418) + (32, -288) = (258, 130) = titik tengah C3-C0! TEPAT 100%!
+    //                 * (338, 418) + (32, -288) = (370, 130) = sudut Kanan-Atas persegi pusat a²! TEPAT 100%!
+    //              4) Pada Potongan 4 (kiri-bawah b²): titik pusat (274, 354) berada di KANAN-ATAS potongan -> cocok dengan sudut Kanan-Atas c², yaitu C2(434, 162)!
+    //                 Geser (274, 354) -> C2(434, 162) => dx = 434 - 274 = +160, dy = 162 - 354 = -192!
+    //                 Cek keempat titik Potongan 4 + (160, -192):
+    //                 * (274, 354) + (160, -192) = (434, 162) = C2!
+    //                 * (210, 306) + (160, -192) = (370, 114) = titik tengah C2-C3! TEPAT 100%!
+    //                 * (226, 418) + (160, -192) = (386, 226) = titik tengah C2-C1! TEPAT 100%!
+    //                 * (210, 418) + (160, -192) = (370, 226) = sudut Kanan-Bawah persegi pusat a²! TEPAT 100%!
+
+    // Terapkan vektor translasi eksak hasil pembuktian matematis di atas:
+    perigalPiecesConfig[1].dx = 64;   perigalPiecesConfig[1].dy = -64;
+    perigalPiecesConfig[2].dx = -64;  perigalPiecesConfig[2].dy = -160;
+    perigalPiecesConfig[3].dx = 32;   perigalPiecesConfig[3].dy = -288;
+    perigalPiecesConfig[4].dx = 160;  perigalPiecesConfig[4].dy = -192;
+
+    let activeHintPieceId = null;
+
+    function initPerigalPuzzle() {
+      const baseLayer = document.getElementById('perigalBaseLayer');
+      const targetLayer = document.getElementById('perigalTargetLayer');
+      const piecesLayer = document.getElementById('perigalPiecesLayer');
+      const particleLayer = document.getElementById('perigalParticleLayer');
+
+      baseLayer.innerHTML = '';
+      targetLayer.innerHTML = '';
+      piecesLayer.innerHTML = '';
+      particleLayer.innerHTML = '';
+
+      const svgNS = 'http://www.w3.org/2000/svg';
+
+      // 1. Bayangan dasar persegi a² dan b² agar siswa tahu posisi asal potongan
+      const ghostA = document.createElementNS(svgNS, 'rect');
+      ghostA.setAttribute('x', '114');
+      ghostA.setAttribute('y', '194');
+      ghostA.setAttribute('width', '96');
+      ghostA.setAttribute('height', '96');
+      ghostA.setAttribute('fill', 'rgba(244, 63, 94, 0.08)');
+      ghostA.setAttribute('stroke', 'rgba(251, 113, 133, 0.35)');
+      ghostA.setAttribute('stroke-width', '1.5');
+      ghostA.setAttribute('stroke-dasharray', '4,4');
+      baseLayer.appendChild(ghostA);
+
+      const ghostB = document.createElementNS(svgNS, 'rect');
+      ghostB.setAttribute('x', '210');
+      ghostB.setAttribute('y', '290');
+      ghostB.setAttribute('width', '128');
+      ghostB.setAttribute('height', '128');
+      ghostB.setAttribute('fill', 'rgba(6, 182, 212, 0.08)');
+      ghostB.setAttribute('stroke', 'rgba(34, 211, 238, 0.35)');
+      ghostB.setAttribute('stroke-width', '1.5');
+      ghostB.setAttribute('stroke-dasharray', '4,4');
+      baseLayer.appendChild(ghostB);
+
+      // 2. Bingkai Target Persegi c²: C0(210,194), C1(338,290), C2(434,162), C3(306,66)
+      const frameC = document.createElementNS(svgNS, 'polygon');
+      frameC.setAttribute('points', '210,194 338,290 434,162 306,66');
+      frameC.setAttribute('fill', 'rgba(16, 185, 129, 0.07)');
+      frameC.setAttribute('stroke', '#34d399');
+      frameC.setAttribute('stroke-width', '2.5');
+      frameC.setAttribute('stroke-dasharray', '6,4');
+      frameC.setAttribute('id', 'targetFrameC');
+      baseLayer.appendChild(frameC);
+
+      const labelCFrame = document.createElementNS(svgNS, 'text');
+      labelCFrame.setAttribute('x', '322');
+      labelCFrame.setAttribute('y', '52');
+      labelCFrame.setAttribute('text-anchor', 'middle');
+      labelCFrame.setAttribute('fill', '#6ee7b7');
+      labelCFrame.setAttribute('font-family', 'JetBrains Mono, monospace');
+      labelCFrame.setAttribute('font-size', '12');
+      labelCFrame.setAttribute('font-weight', '700');
+      labelCFrame.textContent = 'Bingkai Target c² (Luas = 25)';
+      baseLayer.appendChild(labelCFrame);
+
+      // 3. Slot bayangan di dalam c² (dapat juga diklik untuk menempatkan potongan petunjuk)
+      perigalPiecesConfig.forEach(p => {
+        const targetPts = p.points.map(([x, y]) => `${x + p.dx},${y + p.dy}`).join(' ');
+        const slotPoly = document.createElementNS(svgNS, 'polygon');
+        slotPoly.setAttribute('points', targetPts);
+        slotPoly.setAttribute('fill', 'rgba(148, 163, 184, 0.04)');
+        slotPoly.setAttribute('stroke', 'rgba(148, 163, 184, 0.22)');
+        slotPoly.setAttribute('stroke-width', '1');
+        slotPoly.setAttribute('stroke-dasharray', '3,3');
+        slotPoly.setAttribute('id', `targetSlot-${p.id}`);
+        targetLayer.appendChild(slotPoly);
+      });
+
+      // 4. Segitiga Siku-Siku Pusat (a=3, b=4, c=5)
+      const tri = document.createElementNS(svgNS, 'polygon');
+      tri.setAttribute('points', '210,290 210,194 338,290');
+      tri.setAttribute('fill', 'rgba(99, 102, 241, 0.35)');
+      tri.setAttribute('stroke', '#ffffff');
+      tri.setAttribute('stroke-width', '2.5');
+      tri.setAttribute('stroke-linejoin', 'round');
+      baseLayer.appendChild(tri);
+
+      // Simbol kotak sudut 90° di (210, 290)
+      const sq90 = document.createElementNS(svgNS, 'polyline');
+      sq90.setAttribute('points', '210,276 224,276 224,290');
+      sq90.setAttribute('fill', 'none');
+      sq90.setAttribute('stroke', '#fbbf24');
+      sq90.setAttribute('stroke-width', '2.2');
+      baseLayer.appendChild(sq90);
+
+      // Label sisi a, b, c pada segitiga
+      const addTriText = (x, y, txt, color) => {
+        const t = document.createElementNS(svgNS, 'text');
+        t.setAttribute('x', x);
+        t.setAttribute('y', y);
+        t.setAttribute('text-anchor', 'middle');
+        t.setAttribute('fill', color);
+        t.setAttribute('font-family', 'JetBrains Mono, monospace');
+        t.setAttribute('font-size', '12');
+        t.setAttribute('font-weight', '800');
+        t.textContent = txt;
+        baseLayer.appendChild(t);
+      };
+      addTriText(226, 246, 'a', '#fda4af');
+      addTriText(272, 282, 'b', '#67e8f9');
+      addTriText(266, 250, 'c', '#fde68a');
+
+      // 5. Render 5 Potongan Interaktif (Drag & Drop + Tap-to-Place)
+      perigalPiecesConfig.forEach(p => {
+        const g = document.createElementNS(svgNS, 'g');
+        g.setAttribute('class', 'puzzle-piece');
+        g.setAttribute('id', `pieceGroup-${p.id}`);
+        g.setAttribute('transform', 'translate(0, 0)');
+
+        const poly = document.createElementNS(svgNS, 'polygon');
+        poly.setAttribute('points', p.points.map(pt => pt.join(',')).join(' '));
+        poly.setAttribute('fill', p.fill);
+        poly.setAttribute('stroke', p.stroke);
+        poly.setAttribute('stroke-width', '2');
+        poly.setAttribute('stroke-linejoin', 'round');
+        g.appendChild(poly);
+
+        // Hitung centroid potongan untuk label kecil
+        const cx = p.points.reduce((acc, pt) => acc + pt[0], 0) / p.points.length;
+        const cy = p.points.reduce((acc, pt) => acc + pt[1], 0) / p.points.length;
+
+        const lbl = document.createElementNS(svgNS, 'text');
+        lbl.setAttribute('x', cx);
+        lbl.setAttribute('y', cy + 4);
+        lbl.setAttribute('text-anchor', 'middle');
+        lbl.setAttribute('fill', '#ffffff');
+        lbl.setAttribute('font-family', 'JetBrains Mono, monospace');
+        lbl.setAttribute('font-size', '12');
+        lbl.setAttribute('font-weight', '800');
+        lbl.setAttribute('pointer-events', 'none');
+        lbl.textContent = p.label;
+        g.appendChild(lbl);
+
+        attachPieceInteractions(g, p);
+        piecesLayer.appendChild(g);
+      });
+    }
+
+    function attachPieceInteractions(groupEl, pieceCfg) {
+      const svg = document.getElementById('perigalSvg');
+      let isDragging = false;
+      let hasMoved = false;
+      let startClientX = 0;
+      let startClientY = 0;
+      let currentTx = 0;
+      let currentTy = 0;
+
+      function clientToSvgDelta(dxPx, dyPx) {
+        const rect = svg.getBoundingClientRect();
+        const scaleX = 640 / rect.width;
+        const scaleY = 500 / rect.height;
+        return { dx: dxPx * scaleX, dy: dyPx * scaleY };
+      }
+
+      groupEl.addEventListener('pointerdown', (e) => {
+        if (state.puzzlePlaced[pieceCfg.id]) return;
+        e.preventDefault();
+        groupEl.setPointerCapture(e.pointerId);
+        isDragging = true;
+        hasMoved = false;
+        startClientX = e.clientX;
+        startClientY = e.clientY;
+
+        // Angkat potongan ke paling depan
+        groupEl.parentNode.appendChild(groupEl);
+        groupEl.classList.add('dragging');
+        groupEl.style.transition = 'none';
+      });
+
+      groupEl.addEventListener('pointermove', (e) => {
+        if (!isDragging || state.puzzlePlaced[pieceCfg.id]) return;
+        const rawDx = e.clientX - startClientX;
+        const rawDy = e.clientY - startClientY;
+        if (Math.hypot(rawDx, rawDy) > 5) {
+          hasMoved = true;
+        }
+        const delta = clientToSvgDelta(rawDx, rawDy);
+        currentTx = delta.dx;
+        currentTy = delta.dy;
+        groupEl.setAttribute('transform', `translate(${currentTx.toFixed(1)}, ${currentTy.toFixed(1)})`);
+      });
+
+      groupEl.addEventListener('pointerup', (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        groupEl.classList.remove('dragging');
+        groupEl.style.transition = 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
+
+        if (state.puzzlePlaced[pieceCfg.id]) return;
+
+        // Jika pengguna hanya mengetuk/klik (tidak menyeret jauh), otomatis animasikan masuk ke target!
+        if (!hasMoved) {
+          snapPieceToTarget(pieceCfg.id);
+          return;
+        }
+
+        // Cek jarak posisi drag terhadap posisi target eksak (pieceCfg.dx, pieceCfg.dy)
+        const distToTarget = Math.hypot(currentTx - pieceCfg.dx, currentTy - pieceCfg.dy);
+        if (distToTarget <= 52) {
+          snapPieceToTarget(pieceCfg.id);
+        } else {
+          // Kembalikan dengan halus ke posisi asal
+          currentTx = 0;
+          currentTy = 0;
+          groupEl.setAttribute('transform', 'translate(0, 0)');
+          document.getElementById('puzzleHintMessage').textContent = 'Dekatkan ke bingkai hijau c² atau cukup ketuk potongannya!';
+        }
+      });
+    }
+
+    function snapPieceToTarget(pieceId) {
+      if (state.puzzlePlaced[pieceId]) return;
+      const cfg = perigalPiecesConfig[pieceId];
+      const groupEl = document.getElementById(`pieceGroup-${pieceId}`);
+
+      state.puzzlePlaced[pieceId] = true;
+      groupEl.style.transition = 'transform 0.38s cubic-bezier(0.22, 1, 0.36, 1)';
+      groupEl.setAttribute('transform', `translate(${cfg.dx}, ${cfg.dy})`);
+      groupEl.classList.add('placed');
+      groupEl.classList.remove('hint-highlight');
+
+      // Hapus sorotan target slot jika ada
+      const slotEl = document.getElementById(`targetSlot-${pieceId}`);
+      if (slotEl) {
+        slotEl.setAttribute('fill', 'transparent');
+        slotEl.setAttribute('stroke', 'transparent');
+      }
+
+      if (activeHintPieceId === pieceId) {
+        activeHintPieceId = null;
+      }
+
+      const placedCount = state.puzzlePlaced.filter(Boolean).length;
+      const pct = placedCount * 20;
+      document.getElementById('puzzleFillBadge').textContent = `Terisi: ${pct}% (${placedCount} / 5)`;
+
+      if (placedCount < 5) {
+        document.getElementById('puzzleHintMessage').textContent = `Bagus! ${cfg.name} terpasang (${pct}%). Lanjutkan potongan berikutnya!`;
+      } else {
+        document.getElementById('puzzleHintMessage').textContent = '🎉 100% Sempurna! Seluruh bingkai c² terisi tanpa celah!';
+        triggerPuzzleCelebration();
+      }
+
+      updateGlobalProgressAndUnlocks();
+    }
+
+    function triggerPuzzleHint() {
+      const nextIdx = state.puzzlePlaced.findIndex(p => !p);
+      if (nextIdx === -1) return;
+
+      // Bersihkan sorotan lama
+      perigalPiecesConfig.forEach(p => {
+        const g = document.getElementById(`pieceGroup-${p.id}`);
+        const s = document.getElementById(`targetSlot-${p.id}`);
+        if (g) g.classList.remove('hint-highlight');
+        if (s && !state.puzzlePlaced[p.id]) {
+          s.setAttribute('fill', 'rgba(148, 163, 184, 0.04)');
+          s.setAttribute('stroke', 'rgba(148, 163, 184, 0.22)');
+        }
+      });
+
+      activeHintPieceId = nextIdx;
+      const cfg = perigalPiecesConfig[nextIdx];
+      const targetPiece = document.getElementById(`pieceGroup-${nextIdx}`);
+      const targetSlot = document.getElementById(`targetSlot-${nextIdx}`);
+
+      if (targetPiece) targetPiece.classList.add('hint-highlight');
+      if (targetSlot) {
+        targetSlot.setAttribute('fill', 'rgba(251, 191, 36, 0.22)');
+        targetSlot.setAttribute('stroke', '#fbbf24');
+        targetSlot.setAttribute('stroke-width', '2');
+      }
+
+      document.getElementById('puzzleHintMessage').textContent = `💡 Petunjuk: Ketuk atau seret "${cfg.name}" yang berkedip ke area kuning di bingkai c²!`;
+    }
+
+    function triggerPuzzleCelebration() {
+      const wrapper = document.getElementById('puzzleCanvasWrapper');
+      wrapper.classList.add('celebrate-box');
+
+      const frameC = document.getElementById('targetFrameC');
+      if (frameC) {
+        frameC.setAttribute('stroke', '#10b981');
+        frameC.setAttribute('stroke-width', '3.5');
+        frameC.removeAttribute('stroke-dasharray');
+      }
+
+      // Efek partikel geometris halus di sekitar pusat c² (322, 178)
+      const particleLayer = document.getElementById('perigalParticleLayer');
+      particleLayer.innerHTML = '';
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const colors = ['#34d399', '#fbbf24', '#38bdf8', '#f472b6', '#a78bfa'];
+
+      for (let i = 0; i < 18; i++) {
+        const angle = (i / 18) * Math.PI * 2;
+        const r = 95 + (i % 3) * 18;
+        const px = 322 + Math.cos(angle) * r;
+        const py = 178 + Math.sin(angle) * r;
+
+        const dot = document.createElementNS(svgNS, 'circle');
+        dot.setAttribute('cx', px);
+        dot.setAttribute('cy', py);
+        dot.setAttribute('r', i % 2 === 0 ? '4.5' : '3');
+        dot.setAttribute('fill', colors[i % colors.length]);
+        dot.setAttribute('opacity', '0.9');
+        particleLayer.appendChild(dot);
+      }
+
+      document.getElementById('puzzleSuccessBox').classList.remove('hidden');
+    }
+
+    function resetPerigalPuzzle() {
+      state.puzzlePlaced = [false, false, false, false, false];
+      activeHintPieceId = null;
+      document.getElementById('puzzleFillBadge').textContent = 'Terisi: 0% (0 / 5)';
+      document.getElementById('puzzleHintMessage').textContent = 'Klik atau seret potongan menuju bingkai c²';
+      document.getElementById('puzzleSuccessBox').classList.add('hidden');
+      document.getElementById('puzzleCanvasWrapper').classList.remove('celebrate-box');
+      initPerigalPuzzle();
+      updateGlobalProgressAndUnlocks();
+    }
+
+    // =========================================================================
+    // 2. TAHAP 2: JEMBATAN PICTORIAL KE ABSTRAK (MENYUSUN BLOK ALJABAR)
+    // =========================================================================
+    const eqSolutions = {
+      A:  ['a²', '+', 'b²'],
+      B1: ['c²', '-', 'b²'],
+      B2: ['c²', '-', 'a²']
+    };
+
+    function selectEqSlot(eqKey, idx) {
+      if (state.eqSolved[eqKey]) return;
+      state.activeSlot = { eq: eqKey, idx: idx };
+
+      // Jika kotak sudah terisi token, kosongkan saat diklik ulang agar mudah diedit
+      if (state.eqSlots[eqKey][idx] !== '') {
+        state.eqSlots[eqKey][idx] = '';
+      }
+
+      renderEqSlots();
+    }
+
+    function placeToken(tokenVal) {
+      const { eq, idx } = state.activeSlot;
+      if (!eq || state.eqSolved[eq]) return;
+
+      state.eqSlots[eq][idx] = tokenVal;
+
+      // Otomatis pindahkan fokus ke slot kosong berikutnya pada persamaan yang sama
+      const nextEmpty = state.eqSlots[eq].findIndex(v => v === '');
+      if (nextEmpty !== -1) {
+        state.activeSlot = { eq, idx: nextEmpty };
+      }
+
+      renderEqSlots();
+    }
+
+    function renderEqSlots() {
+      document.querySelectorAll('.eq-slot').forEach(btn => {
+        const eq = btn.getAttribute('data-eq');
+        const idx = Number(btn.getAttribute('data-idx'));
+        const val = state.eqSlots[eq][idx];
+
+        btn.textContent = val === '' ? '?' : (val === '-' ? '−' : val);
+        btn.classList.remove('active-slot', 'filled-slot', 'locked-slot');
+
+        if (state.eqSolved[eq]) {
+          btn.classList.add('locked-slot');
+        } else {
+          if (val !== '') btn.classList.add('filled-slot');
+          if (state.activeSlot.eq === eq && state.activeSlot.idx === idx) {
+            btn.classList.add('active-slot');
+          }
+        }
+      });
+    }
+
+    function showStage2Hint() {
+      const hintBox = document.getElementById('stage2HintBox');
+      hintBox.classList.remove('hidden');
+
+      if (!state.eqSolved.A) {
+        hintBox.innerHTML = '💡 <strong>Petunjuk Bagian A:</strong> Luas persegi sisi miring (<span class="font-mono">c²</span>) diperoleh dengan <strong>menjumlahkan (+)</strong> luas persegi kedua sisi siku-sikunya (<span class="font-mono">a²</span> dan <span class="font-mono">b²</span>).';
+      } else if (!state.eqSolved.B1) {
+        hintBox.innerHTML = '💡 <strong>Petunjuk Bagian B1:</strong> Untuk mencari sisi tegak (<span class="font-mono">a²</span>), mulailah dari kuadrat sisi terpanjang (<span class="font-mono">c²</span>) lalu <strong>kurangkan (−)</strong> dengan kuadrat sisi alas (<span class="font-mono">b²</span>).';
+      } else if (!state.eqSolved.B2) {
+        hintBox.innerHTML = '💡 <strong>Petunjuk Bagian B2:</strong> Serupa dengan B1, mulailah dari <span class="font-mono">c²</span> lalu <strong>kurangkan (−)</strong> dengan <span class="font-mono">a²</span>.';
+      } else {
+        hintBox.innerHTML = '✓ Semua rumus aljabar sudah tersusun dengan benar!';
+      }
+    }
+
+    function checkEquation(eqKey) {
+      if (state.eqSolved[eqKey]) return;
+      const userArr = state.eqSlots[eqKey];
+      const fbEl = document.getElementById(`eqFeedback${eqKey}`);
+
+      if (userArr.some(v => v === '')) {
+        fbEl.className = 'rounded-xl p-3 text-xs border border-amber-500/40 bg-amber-500/15 text-amber-200 animate-pop';
+        fbEl.textContent = '⚠️ Lengkapi ketiga kotak kosong terlebih dahulu sebelum memeriksa.';
+        fbEl.classList.remove('hidden');
+        return;
+      }
+
+      let isCorrect = false;
+      if (eqKey === 'A') {
+        // Boleh a² + b² maupun b² + a² (sifat komutatif penjumlahan)
+        const str = userArr.join('');
+        isCorrect = (str === 'a²+b²' || str === 'b²+a²');
+      } else {
+        // Pengurangan tidak komutatif: harus c² - b² atau c² - a²
+        isCorrect = userArr.every((val, i) => val === eqSolutions[eqKey][i]);
+      }
+
+      if (isCorrect) {
+        state.eqSolved[eqKey] = true;
+        const btn = document.getElementById(`checkEqBtn${eqKey}`);
+        btn.disabled = true;
+        btn.textContent = '✓ Benar';
+        btn.className = 'ml-auto px-4 py-2 rounded-xl bg-emerald-600/30 border border-emerald-400/50 text-emerald-200 font-semibold text-xs';
+
+        if (eqKey === 'A') {
+          const badgeA = document.getElementById('eqBadgeA');
+          badgeA.textContent = '✓ Tepat';
+          badgeA.className = 'px-2.5 py-0.5 rounded text-[11px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+          // Pindahkan fokus aktif otomatis ke B1
+          if (!state.eqSolved.B1) state.activeSlot = { eq: 'B1', idx: 0 };
+        } else {
+          const bDone = (state.eqSolved.B1 ? 1 : 0) + (state.eqSolved.B2 ? 1 : 0);
+          const badgeB = document.getElementById('eqBadgeB');
+          badgeB.textContent = `✓ ${bDone} / 2 Selesai`;
+          if (bDone === 2) {
+            badgeB.className = 'px-2.5 py-0.5 rounded text-[11px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+          }
+          if (eqKey === 'B1' && !state.eqSolved.B2) state.activeSlot = { eq: 'B2', idx: 0 };
+        }
+
+        fbEl.className = 'rounded-xl p-3 text-xs border border-emerald-500/40 bg-emerald-500/15 text-emerald-200 animate-pop';
+        fbEl.innerHTML = eqKey === 'A'
+          ? '<strong>✓ Tepat Sekali!</strong> Kuadrat sisi miring sama dengan jumlah kuadrat kedua sisi siku-sikunya: <span class="font-mono text-white">c² = a² + b²</span>.'
+          : `<strong>✓ Tepat!</strong> Untuk mencari sisi siku-siku, kuadrat sisi miring (<span class="font-mono text-white">c²</span>) dikurangi kuadrat sisi siku-siku lainnya.`;
+      } else {
+        fbEl.className = 'rounded-xl p-3 text-xs border border-rose-500/40 bg-rose-500/15 text-rose-200 animate-pop';
+        if (eqKey === 'A') {
+          fbEl.innerHTML = '<strong>✕ Belum Tepat.</strong> Ingat, untuk mencari sisi miring (<span class="font-mono">c²</span>), operasinya adalah <strong>penjumlahan (+)</strong> dari <span class="font-mono">a²</span> dan <span class="font-mono">b²</span>.';
+        } else {
+          fbEl.innerHTML = '<strong>✕ Periksa Urutan & Tandanya!</strong> Sisi miring (<span class="font-mono text-white">c²</span>) adalah sisi terpanjang, sehingga harus diletakkan <strong>di depan tanda kurang (−)</strong>.';
+        }
+      }
+
+      fbEl.classList.remove('hidden');
+      renderEqSlots();
+      updateGlobalProgressAndUnlocks();
+    }
+
+    // =========================================================================
+    // 3. TAHAP 3: DETEKTOR JEBAKAN UMUM (3 KASUS ANALISIS)
+    // =========================================================================
+    const trapCasesData = [
+      {
+        id: 0,
+        title: 'Kasus 1 • Segitiga PQR (Sisi p, q, r)',
+        subtitle: 'Perhatikan letak simbol sudut 90° di titik sudut sebelah kiri bawah.',
+        // Geometri segitiga lokal: V0 (siku-siku), V1 (atas), V2 (kanan)
+        leg1: 95,
+        leg2: 135,
+        rotation: -18,
+        sideLabels: { leg1: 'p', leg2: 'q', hyp: 'r' },
+        options: [
+          { text: 'p² = q² + r²', correct: false },
+          { text: 'r² = p² + q²', correct: true },
+          { text: 'q² = p² + r²', correct: false },
+          { text: 'r² = p² − q²', correct: false }
+        ],
+        explanation: 'Sudut siku-siku 90° berada di hadapan sisi r. Artinya, r adalah sisi miring (hipotenusa) yang berdiri sendiri di satu ruas: r² = p² + q².'
+      },
+      {
+        id: 1,
+        title: 'Kasus 2 • Segitiga XYZ Diputar (Jebakan Huruf z!)',
+        subtitle: 'Hati-hati! Jangan langsung menganggap z adalah sisi miring hanya karena z huruf terakhir.',
+        leg1: 105,
+        leg2: 140,
+        rotation: 128,
+        sideLabels: { leg1: 'y', leg2: 'z', hyp: 'x' },
+        options: [
+          { text: 'z² = x² + y²', correct: false },
+          { text: 'y² = x² + z²', correct: false },
+          { text: 'x² = y² + z²', correct: true },
+          { text: 'x² = y² − z²', correct: false }
+        ],
+        explanation: 'Jebakan terdeteksi! Meskipun ada huruf z, sudut siku-siku 90° justru menghadap ke sisi x. Maka sisi miringnya adalah x, sehingga berlaku x² = y² + z².'
+      },
+      {
+        id: 2,
+        title: 'Kasus 3 • Segitiga KLM Miring (Sisi k, l, m)',
+        subtitle: 'Temukan simbol kotak 90°, tarik garis ke seberangnya untuk menemukan sisi miring.',
+        leg1: 125,
+        leg2: 100,
+        rotation: -130,
+        sideLabels: { leg1: 'k', leg2: 'm', hyp: 'l' },
+        options: [
+          { text: 'm² = k² + l²', correct: false },
+          { text: 'k² = l² + m²', correct: false },
+          { text: 'l² = k² − m²', correct: false },
+          { text: 'l² = k² + m²', correct: true }
+        ],
+        explanation: 'Tepat! Simbol sudut 90° berhadapan langsung dengan sisi l. Oleh karena itu, l adalah hipotenusa dan persamaannya adalah l² = k² + m².'
+      }
+    ];
+
+    function renderTrapCases() {
+      const container = document.getElementById('trapCasesContainer');
+      container.innerHTML = '';
+
+      trapCasesData.forEach((c, idx) => {
+        const card = document.createElement('div');
+        card.className = 'bg-slate-900/85 border border-slate-700/80 rounded-2xl p-4 sm:p-6';
+        card.id = `trapCard-${idx}`;
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-white">${c.title}</h3>
+              <p class="text-xs text-slate-400 mt-0.5">${c.subtitle}</p>
+            </div>
+            <span id="trapBadge-${idx}" class="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-slate-800 text-slate-400">
+              Langkah 1: Klik Hipotenusa
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-4 items-center">
+            <!-- SVG Segitiga Rotasi -->
+            <div class="lg:col-span-5 bg-slate-950/80 border border-slate-800 rounded-xl p-3 flex flex-col items-center">
+              <div class="text-[11px] font-mono text-amber-300 mb-1">1. Klik sisi di seberang sudut 90°</div>
+              <svg id="trapSvg-${idx}" viewBox="0 0 300 240" class="w-full max-w-[280px] h-auto select-none"></svg>
+              <div id="trapStep1Msg-${idx}" class="mt-2 text-xs text-center text-slate-400 min-h-[18px]">
+                Sentuh langsung salah satu garis sisi segitiga
+              </div>
+            </div>
+
+            <!-- Pilihan Persamaan Langkah 2 -->
+            <div class="lg:col-span-7 space-y-3">
+              <div class="text-xs font-bold uppercase tracking-wider text-indigo-300">
+                2. Pilih Persamaan Pythagoras yang Berlaku:
+              </div>
+              <div id="trapOpts-${idx}" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 opacity-60 pointer-events-none transition-opacity">
+                <!-- Diisi tombol opsi -->
+              </div>
+              <div id="trapFeedback-${idx}" class="hidden rounded-xl p-3.5 text-xs sm:text-sm border leading-relaxed animate-pop"></div>
+            </div>
+          </div>
+        `;
+
+        container.appendChild(card);
+        buildTrapSvg(c, idx);
+        buildTrapOptions(c, idx);
+      });
+    }
+
+    function buildTrapSvg(c, idx) {
+      const svg = document.getElementById(`trapSvg-${idx}`);
+      svg.innerHTML = '';
+      const svgNS = 'http://www.w3.org/2000/svg';
+
+      // Titik lokal: P1=(0,0) siku-siku, P0=(0,-leg1), P2=(leg2,0)
+      const p0 = { x: 0, y: -c.leg1 };
+      const p1 = { x: 0, y: 0 };
+      const p2 = { x: c.leg2, y: 0 };
+
+      const cx = (p0.x + p1.x + p2.x) / 3;
+      const cy = (p0.y + p1.y + p2.y) / 3;
+      const rad = (c.rotation * Math.PI) / 180;
+
+      const tr = (pt) => {
+        const dx = pt.x - cx;
+        const dy = pt.y - cy;
+        return {
+          x: 150 + (dx * Math.cos(rad) - dy * Math.sin(rad)),
+          y: 120 + (dx * Math.sin(rad) + dy * Math.cos(rad))
+        };
+      };
+
+      const A = tr(p0);
+      const B = tr(p1); // Siku-siku
+      const C = tr(p2);
+
+      // Isi bidang segitiga
+      const poly = document.createElementNS(svgNS, 'polygon');
+      poly.setAttribute('points', `${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`);
+      poly.setAttribute('fill', 'rgba(99, 102, 241, 0.14)');
+      svg.appendChild(poly);
+
+      // Kotak sudut 90°
+      const s = 15;
+      const q1 = tr({ x: 0, y: -s });
+      const q2 = tr({ x: s, y: -s });
+      const q3 = tr({ x: s, y: 0 });
+      const box90 = document.createElementNS(svgNS, 'polyline');
+      box90.setAttribute('points', `${q1.x},${q1.y} ${q2.x},${q2.y} ${q3.x},${q3.y}`);
+      box90.setAttribute('fill', 'none');
+      box90.setAttribute('stroke', '#fbbf24');
+      box90.setAttribute('stroke-width', '2.5');
+      svg.appendChild(box90);
+
+      // 3 sisi interaktif
+      const sides = [
+        { key: 'leg1', pStart: A, pEnd: B, label: c.sideLabels.leg1, isHyp: false },
+        { key: 'leg2', pStart: B, pEnd: C, label: c.sideLabels.leg2, isHyp: false },
+        { key: 'hyp',  pStart: A, pEnd: C, label: c.sideLabels.hyp,  isHyp: true }
+      ];
+
+      sides.forEach(side => {
+        const g = document.createElementNS(svgNS, 'g');
+        g.setAttribute('class', 'trap-side-group');
+        g.setAttribute('id', `trapSide-${idx}-${side.key}`);
+
+        const vis = document.createElementNS(svgNS, 'line');
+        vis.setAttribute('x1', side.pStart.x);
+        vis.setAttribute('y1', side.pStart.y);
+        vis.setAttribute('x2', side.pEnd.x);
+        vis.setAttribute('y2', side.pEnd.y);
+        vis.setAttribute('stroke', '#cbd5e1');
+        vis.setAttribute('stroke-width', '4');
+        vis.setAttribute('stroke-linecap', 'round');
+        vis.setAttribute('class', 'vis-line');
+
+        const hit = document.createElementNS(svgNS, 'line');
+        hit.setAttribute('x1', side.pStart.x);
+        hit.setAttribute('y1', side.pStart.y);
+        hit.setAttribute('x2', side.pEnd.x);
+        hit.setAttribute('y2', side.pEnd.y);
+        hit.setAttribute('stroke', 'transparent');
+        hit.setAttribute('stroke-width', '26');
+        hit.setAttribute('stroke-linecap', 'round');
+
+        // Posisi label sisi sedikit keluar dari tengah sisi
+        const mx = (side.pStart.x + side.pEnd.x) / 2;
+        const my = (side.pStart.y + side.pEnd.y) / 2;
+        const vx = mx - 150;
+        const vy = my - 120;
+        const len = Math.hypot(vx, vy) || 1;
+        const lx = mx + (vx / len) * 18;
+        const ly = my + (vy / len) * 18;
+
+        const txt = document.createElementNS(svgNS, 'text');
+        txt.setAttribute('x', lx);
+        txt.setAttribute('y', ly + 5);
+        txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('fill', '#f8fafc');
+        txt.setAttribute('font-family', 'JetBrains Mono, monospace');
+        txt.setAttribute('font-size', '16');
+        txt.setAttribute('font-weight', '800');
+        txt.textContent = side.label;
+
+        g.appendChild(vis);
+        g.appendChild(hit);
+        g.appendChild(txt);
+
+        g.addEventListener('click', () => handleTrapSideClick(idx, side, B, { x: (A.x + C.x) / 2, y: (A.y + C.y) / 2 }));
+        svg.appendChild(g);
+      });
+    }
+
+    function handleTrapSideClick(caseIdx, side, rightPt, hypMid) {
+      if (state.trapHypClicked[caseIdx]) return;
+      const c = trapCasesData[caseIdx];
+      const msgEl = document.getElementById(`trapStep1Msg-${caseIdx}`);
+
+      if (!side.isHyp) {
+        const wrongLine = document.querySelector(`#trapSide-${caseIdx}-${side.key} .vis-line`);
+        if (wrongLine) wrongLine.setAttribute('stroke', '#f43f5e');
+        msgEl.className = 'mt-2 text-xs text-center text-rose-300 font-semibold';
+        msgEl.textContent = `Sisi "${side.label}" menempel pada sudut 90°. Klik sisi di SEBERANG sudut 90°!`;
+        return;
+      }
+
+      // Benar mengklik hipotenusa!
+      state.trapHypClicked[caseIdx] = true;
+
+      // Kunci klik sisi pada SVG kasus ini
+      document.querySelectorAll(`#trapSvg-${caseIdx} .trap-side-group`).forEach(el => el.classList.add('disabled'));
+
+      const hypLine = document.querySelector(`#trapSide-${caseIdx}-hyp .vis-line`);
+      if (hypLine) {
+        hypLine.setAttribute('stroke', '#10b981');
+        hypLine.setAttribute('stroke-width', '6.5');
+      }
+
+      // Gambar garis putus-putus dari sudut 90° ke hipotenusa
+      const svg = document.getElementById(`trapSvg-${caseIdx}`);
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const guide = document.createElementNS(svgNS, 'line');
+      guide.setAttribute('x1', rightPt.x);
+      guide.setAttribute('y1', rightPt.y);
+      guide.setAttribute('x2', hypMid.x);
+      guide.setAttribute('y2', hypMid.y);
+      guide.setAttribute('stroke', '#34d399');
+      guide.setAttribute('stroke-width', '2');
+      guide.setAttribute('stroke-dasharray', '4,4');
+      svg.appendChild(guide);
+
+      msgEl.className = 'mt-2 text-xs text-center text-emerald-300 font-semibold';
+      msgEl.textContent = `✓ Tepat! Sisi "${c.sideLabels.hyp}" adalah hipotenusa. Sekarang pilih rumusnya →`;
+
+      const badge = document.getElementById(`trapBadge-${caseIdx}`);
+      badge.textContent = 'Langkah 2: Pilih Rumus';
+      badge.className = 'px-3 py-1 rounded-full text-xs font-mono font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30';
+
+      // Aktifkan tombol pilihan persamaan
+      const optsBox = document.getElementById(`trapOpts-${caseIdx}`);
+      optsBox.classList.remove('opacity-60', 'pointer-events-none');
+    }
+
+    function buildTrapOptions(c, caseIdx) {
+      const optsBox = document.getElementById(`trapOpts-${caseIdx}`);
+      optsBox.innerHTML = '';
+
+      c.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-mono font-bold text-sm sm:text-base transition active:scale-[0.98] cursor-pointer';
+        btn.textContent = opt.text;
+        btn.onclick = () => handleTrapOptionClick(caseIdx, btn, opt.correct);
+        optsBox.appendChild(btn);
+      });
+    }
+
+    function handleTrapOptionClick(caseIdx, clickedBtn, isCorrect) {
+      if (!state.trapHypClicked[caseIdx] || state.trapEqSolved[caseIdx]) return;
+      const c = trapCasesData[caseIdx];
+      const fbEl = document.getElementById(`trapFeedback-${caseIdx}`);
+      const optsBox = document.getElementById(`trapOpts-${caseIdx}`);
+
+      // Reset warna tombol opsi terlebih dahulu
+      Array.from(optsBox.children).forEach(b => {
+        b.className = 'py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-mono font-bold text-sm sm:text-base transition cursor-pointer';
+      });
+
+      if (isCorrect) {
+        state.trapEqSolved[caseIdx] = true;
+        clickedBtn.className = 'py-3 px-4 rounded-xl bg-emerald-600/30 border-2 border-emerald-400 text-emerald-200 font-mono font-bold text-sm sm:text-base';
+
+        Array.from(optsBox.children).forEach(b => {
+          b.disabled = true;
+          b.classList.remove('hover:bg-slate-700', 'cursor-pointer');
+        });
+
+        const badge = document.getElementById(`trapBadge-${caseIdx}`);
+        badge.textContent = '✓ Selesai';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+
+        fbEl.className = 'rounded-xl p-3.5 text-xs sm:text-sm border border-emerald-500/40 bg-emerald-500/15 text-emerald-200 leading-relaxed animate-pop';
+        fbEl.innerHTML = `<strong>✓ Analisis Akurat!</strong> ${c.explanation}`;
+      } else {
+        clickedBtn.className = 'py-3 px-4 rounded-xl bg-rose-600/30 border-2 border-rose-400 text-rose-200 font-mono font-bold text-sm sm:text-base';
+        fbEl.className = 'rounded-xl p-3.5 text-xs sm:text-sm border border-rose-500/40 bg-rose-500/15 text-rose-200 leading-relaxed animate-pop';
+        fbEl.innerHTML = `<strong>✕ Terjebak!</strong> Ingat, kamu sudah menemukan bahwa sisi miringnya adalah <strong class="font-mono text-white">${c.sideLabels.hyp}</strong>. Maka <strong class="font-mono text-emerald-300">${c.sideLabels.hyp}²</strong> harus berdiri sendiri sebagai hasil penjumlahan kuadrat dua sisi lainnya.`;
+      }
+
+      fbEl.classList.remove('hidden');
+      updateGlobalProgressAndUnlocks();
+    }
+
+    // =========================================================================
+    // 4. UPDATE PROGRES GLOBAL & PEMBUKAAN KUNCI BERTAHAP
+    // =========================================================================
+    function updateGlobalProgressAndUnlocks() {
+      const puzzleCount = state.puzzlePlaced.filter(Boolean).length; // maks 5
+      const eqCount = (state.eqSolved.A ? 1 : 0) + (state.eqSolved.B1 ? 1 : 0) + (state.eqSolved.B2 ? 1 : 0); // maks 3
+      const trapCount = state.trapEqSolved.filter(Boolean).length; // maks 3
+
+      // Buka kunci Tahap 2 jika puzzle 5/5 selesai
+      if (puzzleCount === 5 && !state.stage2Unlocked) {
+        state.stage2Unlocked = true;
+        document.getElementById('stage2LockBox').classList.add('hidden');
+        document.getElementById('stage2Content').classList.remove('hidden');
+        const b2 = document.getElementById('stage2StatusBadge');
+        b2.textContent = '🔓 Terbuka • Susun Rumus';
+        b2.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30';
+        renderEqSlots();
+      }
+
+      // Buka kunci Tahap 3 jika semua 3 persamaan di Tahap 2 selesai
+      if (eqCount === 3 && !state.stage3Unlocked) {
+        state.stage3Unlocked = true;
+        const b2 = document.getElementById('stage2StatusBadge');
+        b2.textContent = '✓ Rumus Selesai';
+        b2.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+
+        document.getElementById('stage3LockBox').classList.add('hidden');
+        document.getElementById('stage3Content').classList.remove('hidden');
+        const b3 = document.getElementById('stage3StatusBadge');
+        b3.textContent = '🔓 Terbuka • 3 Kasus';
+        b3.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/30';
+      }
+
+      if (trapCount === 3) {
+        const b3 = document.getElementById('stage3StatusBadge');
+        b3.textContent = '✓ Semua Kasus Lulus';
+        b3.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      }
+
+      // Total bobot kemajuan = 5 + 3 + 3 = 11 langkah
+      const totalDone = puzzleCount + eqCount + trapCount;
+      const pct = Math.round((totalDone / 11) * 100);
+
+      document.getElementById('topProgressBar').style.width = `${pct}%`;
+      document.getElementById('progressPercentLabel').textContent = `${pct}%`;
+
+      // Update Tab Navigasi Header
+      const tab1 = document.getElementById('navTab1');
+      const tab2 = document.getElementById('navTab2');
+      const tab3 = document.getElementById('navTab3');
+      const headerBadge = document.getElementById('headerStageBadge');
+      const statusLabel = document.getElementById('progressStatusLabel');
+
+      tab1.textContent = puzzleCount === 5 ? '1. Puzzle Perigal ✓' : `1. Puzzle Perigal (${puzzleCount * 20}%)`;
+      tab2.textContent = !state.stage2Unlocked ? '2. Menyusun Rumus 🔒' : (eqCount === 3 ? '2. Menyusun Rumus ✓' : `2. Menyusun Rumus (${eqCount}/3)`);
+      tab3.textContent = !state.stage3Unlocked ? '3. Detektor Jebakan 🔒' : (trapCount === 3 ? '3. Detektor Jebakan ✓' : `3. Detektor Jebakan (${trapCount}/3)`);
+
+      if (puzzleCount < 5) {
+        headerBadge.textContent = 'Tahap 1: Puzzle Visual';
+        statusLabel.textContent = `Susun ${5 - puzzleCount} potongan lagi ke bingkai c²`;
+        tab1.className = 'py-1.5 px-2 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-200 text-center truncate transition cursor-pointer';
+      } else if (eqCount < 3) {
+        headerBadge.textContent = 'Tahap 2: Menyusun Rumus';
+        statusLabel.textContent = `Lengkapi ${3 - eqCount} persamaan aljabar Pythagoras`;
+        tab1.className = 'py-1.5 px-2 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-center truncate transition cursor-pointer';
+        tab2.className = 'py-1.5 px-2 rounded-lg bg-indigo-500/25 border border-indigo-400/50 text-indigo-200 text-center truncate transition cursor-pointer';
+      } else if (trapCount < 3) {
+        headerBadge.textContent = 'Tahap 3: Detektor Jebakan';
+        statusLabel.textContent = `Selesaikan ${3 - trapCount} kasus analisis variabel non-standar`;
+        tab1.className = 'py-1.5 px-2 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-center truncate transition cursor-pointer';
+        tab2.className = 'py-1.5 px-2 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-center truncate transition cursor-pointer';
+        tab3.className = 'py-1.5 px-2 rounded-lg bg-rose-500/20 border border-rose-400/50 text-rose-200 text-center truncate transition cursor-pointer';
+      } else {
+        headerBadge.textContent = '✓ Unit 2 Tuntas';
+        statusLabel.textContent = 'Selamat! Seluruh pembuktian & rumus Unit 2 dikuasai';
+        tab1.className = 'py-1.5 px-2 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-center truncate transition cursor-pointer';
+        tab2.className = 'py-1.5 px-2 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-center truncate transition cursor-pointer';
+        tab3.className = 'py-1.5 px-2 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-center truncate transition cursor-pointer';
+      }
+
+      // Update Kartu Ringkasan Akhir
+      document.getElementById('sumPill1').textContent = `Puzzle: ${puzzleCount}/5`;
+      document.getElementById('sumPill2').textContent = `Rumus: ${eqCount}/3`;
+      document.getElementById('sumPill3').textContent = `Detektor: ${trapCount}/3`;
+      document.getElementById('summaryPercent').textContent = `${pct}%`;
+
+      const sumNarr = document.getElementById('summaryNarrative');
+      if (pct === 100) {
+        sumNarr.innerHTML = `<strong class="text-emerald-300">Hebat! Kamu telah menuntaskan seluruh aktivitas Unit 2 (100%).</strong> Kamu tidak hanya menghafal rumus, tetapi telah membuktikan sendiri prinsip konservasi luas dan kebal terhadap jebakan huruf sisi yang diacak. Kamu siap menuju <strong>Unit 3: Lab Hitung Sisi & Pemburu Tripel Pythagoras</strong>!`;
+      } else {
+        sumNarr.textContent = `Selesaikan Puzzle Perigal, Susunan Blok Aljabar, dan 3 Kasus Detektor Jebakan untuk melengkapi capaian Unit 2.`;
+      }
+    }
+
+    function resetEntireUnit2() {
+      state.stage2Unlocked = false;
+      state.stage3Unlocked = false;
+      state.activeSlot = { eq: 'A', idx: 0 };
+      state.eqSlots = { A: ['', '', ''], B1: ['', '', ''], B2: ['', '', ''] };
+      state.eqSolved = { A: false, B1: false, B2: false };
+      state.trapHypClicked = [false, false, false];
+      state.trapEqSolved = [false, false, false];
+
+      // Reset UI Tahap 2
+      document.getElementById('stage2LockBox').classList.remove('hidden');
+      document.getElementById('stage2Content').classList.add('hidden');
+      document.getElementById('stage2HintBox').classList.add('hidden');
+      const b2 = document.getElementById('stage2StatusBadge');
+      b2.textContent = '🔒 Terkunci (Selesaikan Puzzle 100%)';
+      b2.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700';
+
+      ['A', 'B1', 'B2'].forEach(key => {
+        document.getElementById(`eqFeedback${key}`).classList.add('hidden');
+        const btn = document.getElementById(`checkEqBtn${key}`);
+        btn.disabled = false;
+        btn.textContent = key === 'A' ? 'Periksa Rumus A' : (key === 'B1' ? 'Periksa a²' : 'Periksa b²');
+        btn.className = key === 'A'
+          ? 'ml-auto px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs sm:text-sm transition cursor-pointer'
+          : 'ml-auto px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition cursor-pointer';
+      });
+      document.getElementById('eqBadgeA').textContent = 'Belum diperiksa';
+      document.getElementById('eqBadgeA').className = 'px-2.5 py-0.5 rounded text-[11px] font-mono bg-slate-800 text-slate-400';
+      document.getElementById('eqBadgeB').textContent = '2 Persamaan';
+      document.getElementById('eqBadgeB').className = 'px-2.5 py-0.5 rounded text-[11px] font-mono bg-slate-800 text-slate-400';
+
+      // Reset UI Tahap 3
+      document.getElementById('stage3LockBox').classList.remove('hidden');
+      document.getElementById('stage3Content').classList.add('hidden');
+      const b3 = document.getElementById('stage3StatusBadge');
+      b3.textContent = '🔒 Terkunci (Selesaikan Tahap 2)';
+      b3.className = 'px-3 py-1 rounded-full text-xs font-semibold bg-slate-800 text-slate-400 border border-slate-700';
+
+      renderEqSlots();
+      renderTrapCases();
+      resetPerigalPuzzle();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Inisialisasi saat halaman dimuat
+    window.onload = function () {
+      initPerigalPuzzle();
+      renderEqSlots();
+      renderTrapCases();
+      updateGlobalProgressAndUnlocks();
+    };
+  </script>
+<script>
+(function(){var inHub=false;try{inHub=window.parent&&window.parent!==window}catch(e){}
+if(inHub)document.documentElement.classList.add('in-hub');
+document.querySelectorAll('[data-go]').forEach(function(a){a.addEventListener('click',function(e){if(inHub){e.preventDefault();parent.postMessage({numa:true,type:'goto',target:a.dataset.go},'*')}})});
+if(inHub)parent.postMessage({numa:true,type:'opened',target:'unit-2'},'*');})();
+</script>
+</body>
+</html>
